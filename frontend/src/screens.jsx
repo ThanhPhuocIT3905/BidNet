@@ -86,6 +86,11 @@ export function MyProducts({ go, notify }) {
     () => api("/api/products/me?page=1&pageSize=100"),
     [],
   );
+  useEffect(() => {
+    const refresh = () => r.reload();
+    window.addEventListener("Auctora:products-changed", refresh);
+    return () => window.removeEventListener("Auctora:products-changed", refresh);
+  }, [r.reload]);
 
   const allItems = r.data?.items || [];
   const liveError = useAuctionUpdates(
@@ -509,7 +514,7 @@ export function MyProducts({ go, notify }) {
   );
 }
 
-export function ProductForm({ id, go, notify, user }) {
+export function ProductForm({ id, go, notify, user, modal = false, onClose, onSaved, onBusyChange }) {
   const [step, setStep] = useState(1);
   const product = useRemote(
     () => (id ? api(`/api/products/${id}`) : Promise.resolve({})),
@@ -530,6 +535,7 @@ export function ProductForm({ id, go, notify, user }) {
   const [endTime, setEndTime] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  useEffect(() => { onBusyChange?.(busy); }, [busy, onBusyChange]);
 
   useEffect(() => {
     imageFilesRef.current = imageFiles;
@@ -717,7 +723,8 @@ export function ProductForm({ id, go, notify, user }) {
         ? id ? "Đã lưu và công bố phiên đấu giá." : "Đã đăng sản phẩm lên sàn."
         : "Đã lưu sản phẩm ở trạng thái bản nháp.";
       notify ? notify(notice) : alert(notice);
-      go(`/product/${saved.id}`);
+      if (onSaved) onSaved(saved);
+      else go(`/product/${saved.id}`);
     } catch (x) {
       setError(x.message || "Không thể lưu sản phẩm.");
     } finally {
@@ -741,12 +748,12 @@ export function ProductForm({ id, go, notify, user }) {
   return (
     <div className="product-wizard-wrap">
       <div className="wizard-header">
-        <div className="breadcrumb" style={{ marginBottom: 8 }}>
+        {!modal && <div className="breadcrumb" style={{ marginBottom: 8 }}>
           <a href="#/my-products">Sản phẩm của tôi</a>
           <span>/</span>
           <b>{id ? "Chỉnh sửa sản phẩm" : "Đăng sản phẩm mới"}</b>
-        </div>
-        <h1>{id ? "Chỉnh sửa phiên đấu giá" : "Đăng sản phẩm lên sàn đấu giá"}</h1>
+        </div>}
+        {!modal && <h1>{id ? "Chỉnh sửa phiên đấu giá" : "Đăng sản phẩm lên sàn đấu giá"}</h1>}
         <p className="muted">
           Hoàn thành 4 bước bên dưới để niêm yết sản phẩm và thiết lập phiên đấu giá minh bạch trên Auctora.
         </p>
@@ -843,7 +850,7 @@ export function ProductForm({ id, go, notify, user }) {
             </div>
 
             <div className="wizard-actions">
-              <button type="button" className="btn ghost" onClick={() => go("/my-products")}>
+              <button type="button" className="btn ghost" onClick={() => onClose ? onClose() : go("/my-products")}>
                 Hủy bỏ
               </button>
               <button type="submit" className="btn dark">

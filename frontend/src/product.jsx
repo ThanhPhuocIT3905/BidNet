@@ -1,3 +1,4 @@
+import { rememberViewed } from "./HomeSections";
 import React, { useEffect, useRef, useState } from "react";
 import { LotPhoto, isPlaceholderImage, priceLabel } from "./Lot.jsx";
 import { Lightbox, Magnifier } from "./ImageZoom.jsx";
@@ -190,6 +191,11 @@ export function Product({ id, user, admin, go, notify, openAuth }) {
     return () => clearInterval(timer);
   }, [id, historyPage]);
   const loadedItem = product.data;
+  useEffect(() => {
+    const refresh = () => product.reload();
+    window.addEventListener("Auctora:products-changed", refresh);
+    return () => window.removeEventListener("Auctora:products-changed", refresh);
+  }, [product.reload]);
   const item = loadedItem && latestBid?.productId === id
     ? {
         ...loadedItem,
@@ -199,6 +205,8 @@ export function Product({ id, user, admin, go, notify, openAuth }) {
         leadingBidderName: latestBid.bidderName,
       }
     : loadedItem;
+  useEffect(() => { if (item?.id) rememberViewed(item.id); }, [item?.id]);
+
   const minBid = item?.minimumBid;
   const increment = item?.minBidIncrement;
   const canBid = item?.status === "Active" &&

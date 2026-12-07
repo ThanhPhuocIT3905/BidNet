@@ -4,6 +4,8 @@ import { API_BASE, api, json, getSession, date } from "./api";
 
 const PAGE_LABELS = {
   home: "Trang chủ",
+  live: "Đấu giá trực tiếp",
+  "live-requests": "Yêu cầu đấu giá trực tiếp",
   product: "Chi tiết sản phẩm",
   auctions: "Danh sách đấu giá",
   "my-products": "Sản phẩm của tôi",
@@ -23,17 +25,39 @@ const TICKET_STATUS_LABELS = {
 function parseRouteContext(route) {
   const clean = (route || "/").split("?")[0];
   const productMatch = clean.match(/^\/product\/(\d+)/);
-  if (productMatch) return { pageContext: "product", productId: Number(productMatch[1]), orderId: null };
+  if (productMatch)
+    return {
+      pageContext: "product",
+      productId: Number(productMatch[1]),
+      orderId: null,
+    };
   const orderMatch = clean.match(/^\/order\/(\d+)/);
-  if (orderMatch) return { pageContext: "orders", productId: null, orderId: Number(orderMatch[1]) };
-  if (clean === "/") return { pageContext: "home", productId: null, orderId: null };
-  if (clean.startsWith("/auctions")) return { pageContext: "auctions", productId: null, orderId: null };
-  if (clean.startsWith("/my-products")) return { pageContext: "my-products", productId: null, orderId: null };
-  if (clean.startsWith("/orders")) return { pageContext: "orders", productId: null, orderId: null };
-  if (clean.startsWith("/my-bids")) return { pageContext: "my-bids", productId: null, orderId: null };
-  if (clean.startsWith("/profile")) return { pageContext: "profile", productId: null, orderId: null };
-  if (clean.startsWith("/contact")) return { pageContext: "contact", productId: null, orderId: null };
-  if (clean.startsWith("/guides") || clean.startsWith("/policies")) return { pageContext: "guides", productId: null, orderId: null };
+  if (orderMatch)
+    return {
+      pageContext: "orders",
+      productId: null,
+      orderId: Number(orderMatch[1]),
+    };
+  if (clean.startsWith("/my-live-requests"))
+    return { pageContext: "live-requests", productId: null, orderId: null };
+  if (clean.startsWith("/live-auctions") || clean.startsWith("/live-room"))
+    return { pageContext: "live", productId: null, orderId: null };
+  if (clean === "/")
+    return { pageContext: "home", productId: null, orderId: null };
+  if (clean.startsWith("/auctions"))
+    return { pageContext: "auctions", productId: null, orderId: null };
+  if (clean.startsWith("/my-products"))
+    return { pageContext: "my-products", productId: null, orderId: null };
+  if (clean.startsWith("/orders"))
+    return { pageContext: "orders", productId: null, orderId: null };
+  if (clean.startsWith("/my-bids"))
+    return { pageContext: "my-bids", productId: null, orderId: null };
+  if (clean.startsWith("/profile"))
+    return { pageContext: "profile", productId: null, orderId: null };
+  if (clean.startsWith("/contact"))
+    return { pageContext: "contact", productId: null, orderId: null };
+  if (clean.startsWith("/guides") || clean.startsWith("/policies"))
+    return { pageContext: "guides", productId: null, orderId: null };
   return { pageContext: "home", productId: null, orderId: null };
 }
 
@@ -50,7 +74,7 @@ function FormatText({ text }) {
                 <strong key={j}>{part.slice(2, -2)}</strong>
               ) : (
                 part
-              )
+              ),
             )}
           </p>
         );
@@ -61,6 +85,15 @@ function FormatText({ text }) {
 
 export default function SupportWidget({ route, user, go, openAuth, notify }) {
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const show = () => {
+      setOpen(true);
+      setMinimized(false);
+      setTab("ai");
+    };
+    window.addEventListener("Auctora:open-support", show);
+    return () => window.removeEventListener("Auctora:open-support", show);
+  }, []);
   const [minimized, setMinimized] = useState(false);
   const [tab, setTab] = useState("ai"); // "ai" | "live"
   const [unread, setUnread] = useState(0);
@@ -82,11 +115,22 @@ export default function SupportWidget({ route, user, go, openAuth, notify }) {
   const [liveInput, setLiveInput] = useState("");
   const [sendingLive, setSendingLive] = useState(false);
   const [showNewTicketForm, setShowNewTicketForm] = useState(false);
-  const [ticketForm, setTicketForm] = useState({ subject: "", message: "", includeAiHistory: true });
+  const [ticketForm, setTicketForm] = useState({
+    subject: "",
+    message: "",
+    includeAiHistory: true,
+  });
   const [agentTyping, setAgentTyping] = useState("");
   const [hubConnected, setHubConnected] = useState(false);
 
   const aiEndRef = useRef(null);
+  const aiRequest = useRef(0);
+  useEffect(
+    () => () => {
+      aiRequest.current++;
+    },
+    [],
+  );
   const liveEndRef = useRef(null);
   const hubRef = useRef(null);
   const typingTimerRef = useRef(null);
@@ -111,6 +155,7 @@ export default function SupportWidget({ route, user, go, openAuth, notify }) {
   }, [open]);
 
   const fetchAiWelcome = async () => {
+    const request = ++aiRequest.current;
     setAiTyping(true);
     try {
       const res = await json("POST", "/api/support/ai/suggest", {
@@ -119,11 +164,13 @@ export default function SupportWidget({ route, user, go, openAuth, notify }) {
         orderId: ctx.orderId,
         message: "",
       });
+      if (request !== aiRequest.current) return;
       setAiMessages([
         {
           id: Date.now(),
           sender: "ai",
           text: res.answer,
+          notice: res.notice,
           source: res.source,
           canEscalate: res.canEscalate,
           time: new Date().toISOString(),
@@ -140,9 +187,13 @@ export default function SupportWidget({ route, user, go, openAuth, notify }) {
           time: new Date().toISOString(),
         },
       ]);
-      setAiQuickReplies(["Auctora hoạt động thế nào?", "Tham gia đấu giá", "Gặp nhân viên hỗ trợ"]);
+      setAiQuickReplies([
+        "Auctora hoạt động thế nào?",
+        "Tham gia đấu giá",
+        "Gặp nhân viên hỗ trợ",
+      ]);
     } finally {
-      setAiTyping(false);
+      if (request === aiRequest.current) setAiTyping(false);
     }
   };
 
@@ -159,12 +210,31 @@ export default function SupportWidget({ route, user, go, openAuth, notify }) {
     if (!textOverride) setAiInput("");
 
     // Nếu người dùng bấm gợi ý chuyển nhân viên
-    if (text.toLowerCase().includes("nhân viên") || text.toLowerCase() === "tạo yêu cầu hỗ trợ") {
+    if (
+      [
+        "gặp nhân viên",
+        "gặp nhân viên hỗ trợ",
+        "chuyển sang nhân viên",
+        "tạo yêu cầu hỗ trợ",
+        "tôi muốn gặp nhân viên",
+      ].includes(
+        text
+          .toLowerCase()
+          .replace(/[.!?]+$/, "")
+          .trim(),
+      )
+    ) {
       switchToLiveSupport(text);
       return;
     }
 
-    const userMsg = { id: Date.now(), sender: "user", text, time: new Date().toISOString() };
+    const request = ++aiRequest.current;
+    const userMsg = {
+      id: Date.now(),
+      sender: "user",
+      text,
+      time: new Date().toISOString(),
+    };
     setAiMessages((prev) => [...prev, userMsg]);
     setAiTyping(true);
 
@@ -180,22 +250,23 @@ export default function SupportWidget({ route, user, go, openAuth, notify }) {
         message: text,
         history,
       });
-      setTimeout(() => {
-        setAiMessages((prev) => [
-          ...prev,
-          {
-            id: Date.now() + 1,
-            sender: "ai",
-            text: res.answer,
-            source: res.source,
-            canEscalate: res.canEscalate,
-            time: new Date().toISOString(),
-          },
-        ]);
-        if (res.quickReplies?.length) setAiQuickReplies(res.quickReplies);
-        setAiTyping(false);
-      }, 320);
+      if (request !== aiRequest.current) return;
+      setAiMessages((prev) => [
+        ...prev,
+        {
+          id: Date.now() + 1,
+          sender: "ai",
+          text: res.answer,
+          notice: res.notice,
+          source: res.source,
+          canEscalate: res.canEscalate,
+          time: new Date().toISOString(),
+        },
+      ]);
+      if (res.quickReplies?.length) setAiQuickReplies(res.quickReplies);
+      setAiTyping(false);
     } catch {
+      if (request !== aiRequest.current) return;
       setAiMessages((prev) => [
         ...prev,
         {
@@ -220,7 +291,10 @@ export default function SupportWidget({ route, user, go, openAuth, notify }) {
       if (prefillSubject) {
         setTicketForm((f) => ({
           ...f,
-          subject: f.subject || `Hỗ trợ từ ${PAGE_LABELS[ctx.pageContext] || "Auctora"}`,
+          message: f.message || prefillSubject,
+          subject:
+            f.subject ||
+            `Hỗ trợ từ ${PAGE_LABELS[ctx.pageContext] || "Auctora"}`,
         }));
       }
     }
@@ -269,7 +343,9 @@ export default function SupportWidget({ route, user, go, openAuth, notify }) {
     }
 
     const conn = new signalR.HubConnectionBuilder()
-      .withUrl(`${API_BASE}/hubs/support`, { accessTokenFactory: () => getSession()?.accessToken || "" })
+      .withUrl(`${API_BASE}/hubs/support`, {
+        accessTokenFactory: () => getSession()?.accessToken || "",
+      })
       .withAutomaticReconnect()
       .build();
 
@@ -298,7 +374,9 @@ export default function SupportWidget({ route, user, go, openAuth, notify }) {
       if (activeTicket?.id === ticketId) {
         setActiveTicket((prev) => (prev ? { ...prev, status } : prev));
         // Reload to refresh RowVersion
-        api(`/api/support/${ticketId}?messagePage=1`).then(setActiveTicket).catch(() => {});
+        api(`/api/support/${ticketId}?messagePage=1`)
+          .then(setActiveTicket)
+          .catch(() => {});
       }
     });
 
@@ -327,13 +405,21 @@ export default function SupportWidget({ route, user, go, openAuth, notify }) {
       if (ticketForm.includeAiHistory && aiMessages.length > 1) {
         const summary = aiMessages
           .slice(-4)
-          .map((m) => `[${m.sender === "ai" ? "AI" : "User"}]: ${m.text.replace(/\*\*/g, "").slice(0, 120)}`)
+          .map(
+            (m) =>
+              `[${m.sender === "ai" ? "AI" : "User"}]: ${m.text.replace(/\*\*/g, "").slice(0, 120)}`,
+          )
           .join("\n");
-        bodyText = `${bodyText}\n\n--- Lịch sử AI ---\n${summary}`.slice(0, 700);
+        bodyText = `${bodyText}\n\n--- Lịch sử AI ---\n${summary}`.slice(
+          0,
+          700,
+        );
       }
 
       const res = await json("POST", "/api/support", {
-        subject: ticketForm.subject.trim() || `Hỗ trợ (${PAGE_LABELS[ctx.pageContext] || "Website"})`,
+        subject:
+          ticketForm.subject.trim() ||
+          `Hỗ trợ (${PAGE_LABELS[ctx.pageContext] || "Website"})`,
         message: bodyText,
         productId: ctx.productId,
         orderId: ctx.orderId,
@@ -358,16 +444,22 @@ export default function SupportWidget({ route, user, go, openAuth, notify }) {
     if (!text || sendingLive || !activeTicket) return;
     setSendingLive(true);
     try {
-      const msg = await json("POST", `/api/support/${activeTicket.id}/messages`, {
-        message: text,
-        version: activeTicket.version,
-      });
+      const msg = await json(
+        "POST",
+        `/api/support/${activeTicket.id}/messages`,
+        {
+          message: text,
+          version: activeTicket.version,
+        },
+      );
       setLiveInput("");
       if (hubRef.current && hubConnected) {
         hubRef.current.invoke("TypingStopped", activeTicket.id).catch(() => {});
       }
       // Refresh full ticket to stay synced with RowVersion & messages
-      const refreshed = await api(`/api/support/${activeTicket.id}?messagePage=1`);
+      const refreshed = await api(
+        `/api/support/${activeTicket.id}?messagePage=1`,
+      );
       setActiveTicket(refreshed);
     } catch (err) {
       notify?.(err.message || "Không gửi được tin nhắn");
@@ -382,7 +474,9 @@ export default function SupportWidget({ route, user, go, openAuth, notify }) {
       hubRef.current.invoke("TypingStarted", activeTicket.id).catch(() => {});
       clearTimeout(typingTimerRef.current);
       typingTimerRef.current = setTimeout(() => {
-        hubRef.current?.invoke("TypingStopped", activeTicket.id).catch(() => {});
+        hubRef.current
+          ?.invoke("TypingStopped", activeTicket.id)
+          .catch(() => {});
       }, 1500);
     }
   };
@@ -403,8 +497,12 @@ export default function SupportWidget({ route, user, go, openAuth, notify }) {
         aria-label="Mở Auctora Support"
         title="Auctora Support – Trợ lý AI & Nhân viên hỗ trợ"
       >
-        <span className="bn-launcher-icon" aria-hidden="true">💬</span>
-        <span className="bn-launcher-text">{minimized ? "Auctora Support" : "Bạn cần trợ giúp?"}</span>
+        <span className="bn-launcher-icon" aria-hidden="true">
+          💬
+        </span>
+        <span className="bn-launcher-text">
+          {minimized ? "Auctora Support" : "Bạn cần trợ giúp?"}
+        </span>
         {unread > 0 && <span className="bn-launcher-badge">{unread}</span>}
       </button>
     );
@@ -425,8 +523,8 @@ export default function SupportWidget({ route, user, go, openAuth, notify }) {
               {tab === "ai"
                 ? `Trợ lý AI · ${PAGE_LABELS[ctx.pageContext] || "Trực tuyến"}`
                 : hubConnected
-                ? "Đang kết nối realtime"
-                : "Hỗ trợ trực tuyến"}
+                  ? "Đang kết nối realtime"
+                  : "Hỗ trợ trực tuyến"}
             </small>
           </div>
         </div>
@@ -521,14 +619,22 @@ export default function SupportWidget({ route, user, go, openAuth, notify }) {
         <>
           <div className="bn-chat-body">
             {ctx.productId && (
-              <div className="bn-context-pill">Đang xem: Phiên đấu giá #{ctx.productId}</div>
+              <div className="bn-context-pill">
+                Đang xem: Phiên đấu giá #{ctx.productId}
+              </div>
             )}
             {ctx.orderId && (
-              <div className="bn-context-pill">Đang xem: Đơn hàng #{ctx.orderId}</div>
+              <div className="bn-context-pill">
+                Đang xem: Đơn hàng #{ctx.orderId}
+              </div>
             )}
             {aiMessages.map((m) => (
-              <div key={m.id} className={`bn-msg ${m.sender === "user" ? "is-user" : "is-ai"}`}>
+              <div
+                key={m.id}
+                className={`bn-msg ${m.sender === "user" ? "is-user" : "is-ai"}`}
+              >
                 <div className="bn-bubble">
+                  {m.notice && <p className="bn-ai-notice" role="status">{m.notice}</p>}
                   <FormatText text={m.text} />
                   {m.source && (
                     <a
@@ -539,7 +645,7 @@ export default function SupportWidget({ route, user, go, openAuth, notify }) {
                         go?.(m.source.replace(/^#/, ""));
                       }}
                     >
-                      📖 Xem tài liệu hướng dẫn →
+                      Mở mục liên quan →
                     </a>
                   )}
                   {m.sender === "ai" && (
@@ -549,15 +655,21 @@ export default function SupportWidget({ route, user, go, openAuth, notify }) {
                         <button
                           type="button"
                           className={feedbackMap[m.id] === "up" ? "picked" : ""}
-                          onClick={() => setFeedbackMap((f) => ({ ...f, [m.id]: "up" }))}
+                          onClick={() =>
+                            setFeedbackMap((f) => ({ ...f, [m.id]: "up" }))
+                          }
                           title="Hữu ích"
                         >
                           👍
                         </button>
                         <button
                           type="button"
-                          className={feedbackMap[m.id] === "down" ? "picked" : ""}
-                          onClick={() => setFeedbackMap((f) => ({ ...f, [m.id]: "down" }))}
+                          className={
+                            feedbackMap[m.id] === "down" ? "picked" : ""
+                          }
+                          onClick={() =>
+                            setFeedbackMap((f) => ({ ...f, [m.id]: "down" }))
+                          }
                           title="Chưa hữu ích"
                         >
                           👎
@@ -614,7 +726,11 @@ export default function SupportWidget({ route, user, go, openAuth, notify }) {
               placeholder="Nhập câu hỏi của bạn…"
               maxLength={400}
             />
-            <button type="submit" className="btn dark" disabled={!aiInput.trim() || aiTyping}>
+            <button
+              type="submit"
+              className="btn dark"
+              disabled={!aiInput.trim() || aiTyping}
+            >
               Gửi
             </button>
           </form>
@@ -629,8 +745,15 @@ export default function SupportWidget({ route, user, go, openAuth, notify }) {
         <div className="bn-live-wrap">
           {!user ? (
             <div className="bn-live-gate">
-              <p>Vui lòng đăng nhập để trò chuyện trực tiếp và theo dõi yêu cầu hỗ trợ cùng nhân viên Auctora.</p>
-              <button type="button" className="btn dark" onClick={() => openAuth?.("login")}>
+              <p>
+                Vui lòng đăng nhập để trò chuyện trực tiếp và theo dõi yêu cầu
+                hỗ trợ cùng nhân viên Auctora.
+              </p>
+              <button
+                type="button"
+                className="btn dark"
+                onClick={() => openAuth?.("login")}
+              >
                 Đăng nhập ngay
               </button>
             </div>
@@ -653,13 +776,16 @@ export default function SupportWidget({ route, user, go, openAuth, notify }) {
                   required
                   maxLength={160}
                   value={ticketForm.subject}
-                  onChange={(e) => setTicketForm({ ...ticketForm, subject: e.target.value })}
+                  onChange={(e) =>
+                    setTicketForm({ ...ticketForm, subject: e.target.value })
+                  }
                   placeholder="Ví dụ: Lỗi đặt giá, Thanh toán đơn hàng..."
                 />
               </label>
               {(ctx.productId || ctx.orderId) && (
                 <div className="bn-context-pill">
-                  Đính kèm ngữ cảnh: {ctx.productId ? `Phiên #${ctx.productId}` : ""}{" "}
+                  Đính kèm ngữ cảnh:{" "}
+                  {ctx.productId ? `Phiên #${ctx.productId}` : ""}{" "}
                   {ctx.orderId ? `Đơn #${ctx.orderId}` : ""}
                 </div>
               )}
@@ -670,7 +796,9 @@ export default function SupportWidget({ route, user, go, openAuth, notify }) {
                   required
                   maxLength={600}
                   value={ticketForm.message}
-                  onChange={(e) => setTicketForm({ ...ticketForm, message: e.target.value })}
+                  onChange={(e) =>
+                    setTicketForm({ ...ticketForm, message: e.target.value })
+                  }
                   placeholder="Mô tả chi tiết nội dung bạn cần hỗ trợ…"
                 />
               </label>
@@ -680,13 +808,22 @@ export default function SupportWidget({ route, user, go, openAuth, notify }) {
                     type="checkbox"
                     checked={ticketForm.includeAiHistory}
                     onChange={(e) =>
-                      setTicketForm({ ...ticketForm, includeAiHistory: e.target.checked })
+                      setTicketForm({
+                        ...ticketForm,
+                        includeAiHistory: e.target.checked,
+                      })
                     }
                   />
-                  <span>Chuyển kèm lịch sử trò chuyện với AI cho nhân viên</span>
+                  <span>
+                    Chuyển kèm lịch sử trò chuyện với AI cho nhân viên
+                  </span>
                 </label>
               )}
-              <button type="submit" className="btn dark" disabled={sendingLive || !ticketForm.message.trim()}>
+              <button
+                type="submit"
+                className="btn dark"
+                disabled={sendingLive || !ticketForm.message.trim()}
+              >
                 {sendingLive ? "Đang gửi…" : "Bắt đầu trò chuyện"}
               </button>
             </form>
@@ -704,15 +841,21 @@ export default function SupportWidget({ route, user, go, openAuth, notify }) {
                   ← Quay lại
                 </button>
                 <span className={`bn-ticket-badge ${activeTicket.status}`}>
-                  {TICKET_STATUS_LABELS[activeTicket.status] || activeTicket.status}
+                  {TICKET_STATUS_LABELS[activeTicket.status] ||
+                    activeTicket.status}
                 </span>
               </div>
               <div className="bn-thread-title">
-                <strong>#{activeTicket.id} · {activeTicket.subject}</strong>
+                <strong>
+                  #{activeTicket.id} · {activeTicket.subject}
+                </strong>
               </div>
               <div className="bn-chat-body">
                 {(activeTicket.messages || []).map((m) => (
-                  <div key={m.id} className={`bn-msg ${m.isAdmin ? "is-ai" : "is-user"}`}>
+                  <div
+                    key={m.id}
+                    className={`bn-msg ${m.isAdmin ? "is-ai" : "is-user"}`}
+                  >
                     <div className="bn-bubble">
                       <small className="bn-sender-name">
                         {m.isAdmin ? `${m.authorName} · Hỗ trợ viên` : "Bạn"}
@@ -722,7 +865,9 @@ export default function SupportWidget({ route, user, go, openAuth, notify }) {
                     </div>
                   </div>
                 ))}
-                {agentTyping && <div className="bn-typing-line">{agentTyping}</div>}
+                {agentTyping && (
+                  <div className="bn-typing-line">{agentTyping}</div>
+                )}
                 <div ref={liveEndRef} />
               </div>
               <form className="bn-chat-input" onSubmit={sendLiveMessage}>
@@ -733,7 +878,11 @@ export default function SupportWidget({ route, user, go, openAuth, notify }) {
                   placeholder="Nhập tin nhắn gửi nhân viên…"
                   maxLength={2000}
                 />
-                <button type="submit" className="btn dark" disabled={!liveInput.trim() || sendingLive}>
+                <button
+                  type="submit"
+                  className="btn dark"
+                  disabled={!liveInput.trim() || sendingLive}
+                >
                   Gửi
                 </button>
               </form>
@@ -773,7 +922,9 @@ export default function SupportWidget({ route, user, go, openAuth, notify }) {
                       onClick={() => openTicketDetail(t.id)}
                     >
                       <div>
-                        <strong>#{t.id} · {t.subject}</strong>
+                        <strong>
+                          #{t.id} · {t.subject}
+                        </strong>
                         <small>{date(t.updatedAt)}</small>
                       </div>
                       <span className={`bn-ticket-badge ${t.status}`}>

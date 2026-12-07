@@ -1,0 +1,783 @@
+[10:16:29 INF] Now listening on: http://localhost:5014
+[10:16:29 INF] Application started. Press Ctrl+C to shut down.
+[10:16:29 INF] Hosting environment: Development
+[10:16:29 INF] Content root path: D:\all_my_project\BidNet
+[10:16:30 WRN] Failed to determine the https port for redirect.
+[10:16:30 INF] HTTP POST /api/auth/login => 400 in 165ms User=anonymous TraceId=0HNQHMJUTSSN2:00000001
+[10:16:30 WRN] The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+[10:16:45 INF] HTTP POST /api/auth/login => 200 in 175ms User=anonymous TraceId=0HNQHMJUTSSN3:00000001
+[10:16:46 INF] Start processing HTTP request POST https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent
+[10:16:46 INF] Sending HTTP request POST https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent
+[10:16:49 INF] HTTP OPTIONS /hubs/live/negotiate => 204 in 1ms User=anonymous TraceId=0HNQHMJUTSSN5:00000001
+[10:16:49 INF] HTTP POST /hubs/live/negotiate => 200 in 5ms User=anonymous TraceId=0HNQHMJUTSSN6:00000001
+[10:16:49 INF] HTTP OPTIONS /hubs/support/negotiate => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSN7:00000001
+[10:16:49 INF] HTTP OPTIONS /hubs/live/negotiate => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSN8:00000001
+[10:16:49 INF] HTTP POST /hubs/live/negotiate => 200 in 0ms User=admin TraceId=0HNQHMJUTSSNB:00000001
+[10:16:49 INF] HTTP POST /hubs/support/negotiate => 200 in 3ms User=admin TraceId=0HNQHMJUTSSN9:00000001
+[10:16:49 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSN5:00000002
+[10:16:49 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSN8:00000002
+[10:16:49 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSN7:00000002
+[10:16:49 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNE:00000001
+[10:16:49 INF] HTTP OPTIONS /api/support => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNF:00000001
+[10:16:49 INF] HTTP GET /api/support => 200 in 75ms User=admin TraceId=0HNQHMJUTSSN8:00000003
+[10:16:49 INF] HTTP GET /api/live/events => 200 in 101ms User=anonymous TraceId=0HNQHMJUTSSN5:00000003
+[10:16:49 INF] HTTP GET /api/live/events => 200 in 108ms User=anonymous TraceId=0HNQHMJUTSSNE:00000002
+[10:16:49 INF] HTTP GET /api/live/events => 200 in 108ms User=admin TraceId=0HNQHMJUTSSN7:00000003
+[10:16:49 INF] HTTP GET /api/live/events => 200 in 108ms User=admin TraceId=0HNQHMJUTSSNF:00000002
+[10:16:50 INF] Received HTTP response headers after 4726.6408ms - 200
+[10:16:50 INF] End processing HTTP request after 4735.5196ms - 200
+[10:16:50 INF] HTTP POST /api/support/ai/suggest => 200 in 4994ms User=seller_demo TraceId=0HNQHMJUTSSN4:00000001
+[10:16:52 INF] HTTP GET /api/live/events => 200 in 50ms User=anonymous TraceId=0HNQHMJUTSSNE:00000003
+[10:16:52 INF] HTTP GET /api/live/events => 200 in 67ms User=anonymous TraceId=0HNQHMJUTSSN5:00000004
+[10:16:52 INF] HTTP GET /api/live/events => 200 in 47ms User=admin TraceId=0HNQHMJUTSSN7:00000004
+[10:16:52 INF] HTTP GET /api/live/events => 200 in 47ms User=admin TraceId=0HNQHMJUTSSNF:00000003
+[10:17:02 INF] Start processing HTTP request POST https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent
+[10:17:02 INF] Sending HTTP request POST https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent
+[10:17:06 INF] Received HTTP response headers after 4246.9693ms - 200
+[10:17:06 INF] End processing HTTP request after 4249.3886ms - 200
+[10:17:06 INF] HTTP POST /api/support/ai/suggest => 200 in 4254ms User=anonymous TraceId=0HNQHMJUTSSNG:00000001
+[10:17:22 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSN5:00000005
+[10:17:22 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNE:00000004
+[10:17:22 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNF:00000004
+[10:17:22 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSN7:00000005
+[10:17:22 INF] HTTP GET /api/live/events => 200 in 52ms User=anonymous TraceId=0HNQHMJUTSSN5:00000006
+[10:17:22 INF] HTTP GET /api/live/events => 200 in 84ms User=anonymous TraceId=0HNQHMJUTSSNE:00000005
+[10:17:22 INF] HTTP GET /api/live/events => 200 in 65ms User=admin TraceId=0HNQHMJUTSSNF:00000005
+[10:17:23 INF] HTTP GET /api/live/events => 200 in 74ms User=admin TraceId=0HNQHMJUTSSN7:00000006
+[10:17:24 INF] HTTP OPTIONS /api/support/ai/suggest => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNE:00000006
+[10:17:25 INF] Start processing HTTP request POST https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent
+[10:17:25 INF] Sending HTTP request POST https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent
+[10:17:28 INF] Received HTTP response headers after 3791.1128ms - 200
+[10:17:28 INF] End processing HTTP request after 3794.0316ms - 200
+[10:17:28 INF] HTTP POST /api/support/ai/suggest => 200 in 3802ms User=anonymous TraceId=0HNQHMJUTSSNE:00000007
+[10:17:41 INF] HTTP GET /hubs/live => 101 in 52359ms User=anonymous TraceId=0HNQHMJUTSSNA:00000001
+[10:17:41 INF] HTTP OPTIONS /api/products => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSN5:00000007
+[10:17:41 INF] HTTP OPTIONS /api/products => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNE:00000008
+[10:17:41 INF] HTTP OPTIONS /api/products => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNH:00000001
+[10:17:41 INF] HTTP OPTIONS /api/products/27 => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNI:00000001
+[10:17:41 INF] HTTP OPTIONS /api/products/7 => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNJ:00000001
+[10:17:41 INF] HTTP OPTIONS /api/products/9 => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNK:00000001
+[10:17:41 INF] HTTP OPTIONS /api/products/5 => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNE:00000009
+[10:17:41 INF] HTTP OPTIONS /api/products/4 => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSN5:00000008
+[10:17:41 INF] HTTP OPTIONS /api/products/26 => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNH:00000002
+[10:17:41 INF] HTTP OPTIONS /api/products/6 => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNI:00000002
+[10:17:41 INF] HTTP OPTIONS /api/products => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNJ:00000002
+[10:17:41 INF] HTTP OPTIONS /api/products => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNK:00000002
+[10:17:41 INF] HTTP OPTIONS /api/home => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNE:0000000A
+[10:17:41 INF] HTTP OPTIONS /api/products => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNH:00000003
+[10:17:41 INF] HTTP OPTIONS /api/Categories => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSN5:00000009
+[10:17:41 INF] HTTP OPTIONS /api/products => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNI:00000003
+[10:17:41 INF] HTTP OPTIONS /api/Categories => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNJ:00000003
+[10:17:41 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNK:00000003
+[10:17:41 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNE:0000000B
+[10:17:41 INF] HTTP OPTIONS /hubs/live/negotiate => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNH:00000004
+[10:17:41 INF] HTTP POST /hubs/live/negotiate => 200 in 0ms User=anonymous TraceId=0HNQHMJUTSSN6:00000002
+[10:17:41 INF] HTTP GET /api/products/9 => 200 in 135ms User=anonymous TraceId=0HNQHMJUTSSNH:00000005
+[10:17:41 INF] HTTP GET /api/products/27 => 200 in 136ms User=anonymous TraceId=0HNQHMJUTSSNK:00000004
+[10:17:41 INF] HTTP GET /api/products => 200 in 138ms User=anonymous TraceId=0HNQHMJUTSSNJ:00000004
+[10:17:41 INF] HTTP GET /api/products => 200 in 140ms User=anonymous TraceId=0HNQHMJUTSSN5:0000000A
+[10:17:41 INF] HTTP GET /api/products => 200 in 140ms User=anonymous TraceId=0HNQHMJUTSSNI:00000004
+[10:17:41 INF] HTTP GET /api/products/7 => 200 in 139ms User=anonymous TraceId=0HNQHMJUTSSNE:0000000C
+[10:17:41 INF] HTTP GET /api/products/5 => 200 in 4ms User=anonymous TraceId=0HNQHMJUTSSNK:00000005
+[10:17:41 INF] HTTP GET /api/products => 200 in 3ms User=anonymous TraceId=0HNQHMJUTSSNI:00000005
+[10:17:41 INF] HTTP GET /api/products/6 => 200 in 6ms User=anonymous TraceId=0HNQHMJUTSSNJ:00000005
+[10:17:41 INF] HTTP GET /api/products => 200 in 8ms User=anonymous TraceId=0HNQHMJUTSSNK:00000006
+[10:17:41 INF] HTTP GET /api/products/4 => 200 in 17ms User=anonymous TraceId=0HNQHMJUTSSNH:00000006
+[10:17:41 INF] HTTP GET /api/products => 200 in 8ms User=anonymous TraceId=0HNQHMJUTSSNJ:00000006
+[10:17:42 INF] HTTP GET /api/live/events => 200 in 4ms User=anonymous TraceId=0HNQHMJUTSSNK:00000007
+[10:17:42 INF] HTTP GET /api/live/events => 200 in 4ms User=anonymous TraceId=0HNQHMJUTSSNH:00000007
+[10:17:42 INF] HTTP GET /api/products => 200 in 8ms User=anonymous TraceId=0HNQHMJUTSSNJ:00000007
+[10:17:42 INF] HTTP GET /api/live/events => 200 in 2ms User=anonymous TraceId=0HNQHMJUTSSNH:00000008
+[10:17:42 INF] HTTP GET /api/live/events => 200 in 2ms User=anonymous TraceId=0HNQHMJUTSSNK:00000008
+[10:17:41 WRN] Handled exception 404. TraceId=0HNQHMJUTSSN5:0000000B GET /api/products/26
+BidNet.Services.ApiException: Khìng tçm th?y s?n ph?m.
+   at BidNet.Services.ProductService.GetAsync(Int32 id, CancellationToken ct) in D:\all_my_project\BidNet\Services\ProductService.cs:line 79
+   at BidNet.Controllers.ProductController.Get(Int32 id, CancellationToken ct) in D:\all_my_project\BidNet\Controllers\ProductController.cs:line 31
+   at lambda_method438(Closure, Object)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.AwaitableObjectResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Awaited|12_0(ControllerActionInvoker invoker, ValueTask`1 actionResultValueTask)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Microsoft.AspNetCore.Diagnostics.StatusCodePagesMiddleware.Invoke(HttpContext context)
+   at BidNet.Middleware.ExceptionHandlingMiddleware.InvokeAsync(HttpContext context) in D:\all_my_project\BidNet\Middleware\ExceptionHandlingMiddleware.cs:line 33
+[10:17:42 INF] HTTP GET /api/products/26 => 404 in 41ms User=anonymous TraceId=0HNQHMJUTSSN5:0000000B
+[10:17:42 INF] HTTP GET /api/Categories => 200 in 45ms User=anonymous TraceId=0HNQHMJUTSSNI:00000006
+[10:17:42 INF] HTTP GET /api/Categories => 200 in 3ms User=anonymous TraceId=0HNQHMJUTSSN5:0000000C
+[10:17:42 INF] HTTP OPTIONS /api/products => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSN5:0000000D
+[10:17:42 INF] HTTP GET /api/products => 200 in 92ms User=anonymous TraceId=0HNQHMJUTSSN5:0000000E
+[10:17:42 INF] HTTP GET /api/home => 200 in 350ms User=anonymous TraceId=0HNQHMJUTSSNE:0000000D
+[10:17:43 INF] HTTP GET /hubs/live => 101 in 2005ms User=anonymous TraceId=0HNQHMJUTSSNL:00000001
+[10:17:43 INF] HTTP GET /api/products => 200 in 6ms User=anonymous TraceId=0HNQHMJUTSSNE:0000000E
+[10:17:43 INF] HTTP GET /api/products => 200 in 5ms User=anonymous TraceId=0HNQHMJUTSSNI:00000007
+[10:17:43 INF] HTTP GET /api/products => 200 in 5ms User=anonymous TraceId=0HNQHMJUTSSN5:0000000F
+[10:17:43 INF] HTTP GET /api/products/9 => 200 in 4ms User=anonymous TraceId=0HNQHMJUTSSNJ:00000008
+[10:17:43 INF] HTTP GET /api/products/27 => 200 in 5ms User=anonymous TraceId=0HNQHMJUTSSNK:00000009
+[10:17:43 INF] HTTP GET /api/products/7 => 200 in 6ms User=anonymous TraceId=0HNQHMJUTSSNH:00000009
+[10:17:43 INF] HTTP OPTIONS /hubs/live/negotiate => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNH:0000000A
+[10:17:43 WRN] Handled exception 404. TraceId=0HNQHMJUTSSN5:00000010 GET /api/products/26
+BidNet.Services.ApiException: Khìng tçm th?y s?n ph?m.
+   at BidNet.Services.ProductService.GetAsync(Int32 id, CancellationToken ct) in D:\all_my_project\BidNet\Services\ProductService.cs:line 79
+   at BidNet.Controllers.ProductController.Get(Int32 id, CancellationToken ct) in D:\all_my_project\BidNet\Controllers\ProductController.cs:line 31
+   at lambda_method438(Closure, Object)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.AwaitableObjectResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Awaited|12_0(ControllerActionInvoker invoker, ValueTask`1 actionResultValueTask)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Microsoft.AspNetCore.Diagnostics.StatusCodePagesMiddleware.Invoke(HttpContext context)
+   at BidNet.Middleware.ExceptionHandlingMiddleware.InvokeAsync(HttpContext context) in D:\all_my_project\BidNet\Middleware\ExceptionHandlingMiddleware.cs:line 33
+[10:17:43 INF] HTTP GET /api/products/5 => 200 in 5ms User=anonymous TraceId=0HNQHMJUTSSNE:0000000F
+[10:17:44 INF] HTTP GET /api/products/6 => 200 in 6ms User=anonymous TraceId=0HNQHMJUTSSNJ:00000009
+[10:17:44 INF] HTTP GET /api/products/4 => 200 in 6ms User=anonymous TraceId=0HNQHMJUTSSNI:00000008
+[10:17:44 INF] HTTP POST /hubs/live/negotiate => 200 in 0ms User=anonymous TraceId=0HNQHMJUTSSN6:00000003
+[10:17:44 INF] HTTP GET /api/products => 200 in 4ms User=anonymous TraceId=0HNQHMJUTSSNK:0000000A
+[10:17:44 INF] HTTP GET /api/products/26 => 404 in 11ms User=anonymous TraceId=0HNQHMJUTSSN5:00000010
+[10:17:44 INF] HTTP GET /api/Categories => 200 in 4ms User=anonymous TraceId=0HNQHMJUTSSNJ:0000000A
+[10:17:44 INF] HTTP GET /api/live/events => 200 in 4ms User=anonymous TraceId=0HNQHMJUTSSNK:0000000B
+[10:17:44 INF] HTTP GET /api/products => 200 in 6ms User=anonymous TraceId=0HNQHMJUTSSNI:00000009
+[10:17:44 INF] HTTP GET /api/live/events => 200 in 2ms User=anonymous TraceId=0HNQHMJUTSSN5:00000011
+[10:17:44 INF] HTTP GET /api/products => 200 in 7ms User=anonymous TraceId=0HNQHMJUTSSNE:00000010
+[10:17:44 INF] HTTP GET /api/home => 200 in 15ms User=anonymous TraceId=0HNQHMJUTSSNH:0000000B
+[10:17:44 INF] HTTP GET /api/Categories => 200 in 1ms User=anonymous TraceId=0HNQHMJUTSSNI:0000000A
+[10:17:44 INF] HTTP GET /api/products => 200 in 4ms User=anonymous TraceId=0HNQHMJUTSSNJ:0000000B
+[10:17:44 INF] HTTP GET /api/live/events => 200 in 1ms User=anonymous TraceId=0HNQHMJUTSSNI:0000000B
+[10:17:44 INF] HTTP GET /api/live/events => 200 in 1ms User=anonymous TraceId=0HNQHMJUTSSNH:0000000C
+[10:17:44 INF] HTTP GET /api/products => 200 in 3ms User=anonymous TraceId=0HNQHMJUTSSNJ:0000000C
+[10:17:52 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSN7:00000007
+[10:17:52 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNF:00000006
+[10:17:52 INF] HTTP GET /api/live/events => 200 in 3ms User=admin TraceId=0HNQHMJUTSSNF:00000007
+[10:17:52 INF] HTTP GET /api/live/events => 200 in 3ms User=admin TraceId=0HNQHMJUTSSN7:00000008
+[10:17:57 INF] HTTP OPTIONS /api/auth/login => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNJ:0000000D
+[10:17:57 INF] HTTP POST /api/auth/login => 200 in 39ms User=anonymous TraceId=0HNQHMJUTSSNJ:0000000E
+[10:18:00 INF] HTTP OPTIONS /api/support/ai/suggest => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNJ:0000000F
+[10:18:00 INF] HTTP POST /api/support/ai/suggest => 200 in 0ms User=seller_demo TraceId=0HNQHMJUTSSNJ:00000010
+[10:18:13 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNJ:00000011
+[10:18:13 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNH:0000000D
+[10:18:14 INF] HTTP GET /api/live/events => 200 in 98ms User=seller_demo TraceId=0HNQHMJUTSSNJ:00000012
+[10:18:14 INF] HTTP GET /api/live/events => 200 in 102ms User=seller_demo TraceId=0HNQHMJUTSSNH:0000000E
+[10:18:18 INF] HTTP OPTIONS /api/support/ai/suggest => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNH:0000000F
+[10:18:18 INF] Start processing HTTP request POST https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent
+[10:18:18 INF] Sending HTTP request POST https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent
+[10:18:22 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNF:00000008
+[10:18:22 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSN7:00000009
+[10:18:22 INF] HTTP GET /api/live/events => 200 in 5ms User=admin TraceId=0HNQHMJUTSSNF:00000009
+[10:18:22 INF] HTTP GET /api/live/events => 200 in 5ms User=admin TraceId=0HNQHMJUTSSN7:0000000A
+[10:18:22 INF] Received HTTP response headers after 4504.6387ms - 200
+[10:18:22 INF] End processing HTTP request after 4505.8278ms - 200
+[10:18:22 INF] HTTP POST /api/support/ai/suggest => 200 in 4602ms User=seller_demo TraceId=0HNQHMJUTSSNH:00000010
+[10:18:32 INF] HTTP OPTIONS /api/products/me => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNH:00000011
+[10:18:32 INF] HTTP GET /api/products/me => 200 in 93ms User=seller_demo TraceId=0HNQHMJUTSSNH:00000012
+[10:18:32 INF] HTTP OPTIONS /hubs/auction/negotiate => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNH:00000013
+[10:18:32 INF] HTTP POST /hubs/auction/negotiate => 200 in 0ms User=seller_demo TraceId=0HNQHMJUTSSN6:00000004
+[10:18:40 INF] HTTP OPTIONS /api/Categories => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNH:00000014
+[10:18:40 INF] HTTP GET /api/Categories => 200 in 11ms User=seller_demo TraceId=0HNQHMJUTSSNH:00000015
+[10:18:44 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNH:00000016
+[10:18:44 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNJ:00000013
+[10:18:44 INF] HTTP GET /api/live/events => 200 in 3ms User=seller_demo TraceId=0HNQHMJUTSSNH:00000017
+[10:18:44 INF] HTTP GET /api/live/events => 200 in 3ms User=seller_demo TraceId=0HNQHMJUTSSNJ:00000014
+[10:18:52 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSN7:0000000B
+[10:18:52 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNF:0000000A
+[10:18:52 INF] HTTP GET /api/live/events => 200 in 4ms User=admin TraceId=0HNQHMJUTSSNF:0000000B
+[10:18:52 INF] HTTP GET /api/live/events => 200 in 3ms User=admin TraceId=0HNQHMJUTSSN7:0000000C
+[10:19:14 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNJ:00000015
+[10:19:14 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNH:00000018
+[10:19:14 INF] HTTP GET /api/live/events => 200 in 108ms User=seller_demo TraceId=0HNQHMJUTSSNJ:00000016
+[10:19:14 INF] HTTP GET /api/live/events => 200 in 108ms User=seller_demo TraceId=0HNQHMJUTSSNH:00000019
+[10:19:22 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSN7:0000000D
+[10:19:22 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNF:0000000C
+[10:19:22 INF] HTTP GET /api/live/events => 200 in 4ms User=admin TraceId=0HNQHMJUTSSNF:0000000D
+[10:19:22 INF] HTTP GET /api/live/events => 200 in 4ms User=admin TraceId=0HNQHMJUTSSN7:0000000E
+[10:19:44 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNH:0000001A
+[10:19:44 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNJ:00000017
+[10:19:44 INF] HTTP GET /api/live/events => 200 in 34ms User=seller_demo TraceId=0HNQHMJUTSSNH:0000001B
+[10:19:44 INF] HTTP GET /api/live/events => 200 in 34ms User=seller_demo TraceId=0HNQHMJUTSSNJ:00000018
+[10:19:52 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSN7:0000000F
+[10:19:52 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNF:0000000E
+[10:19:52 INF] HTTP GET /api/live/events => 200 in 11ms User=admin TraceId=0HNQHMJUTSSN7:00000010
+[10:19:52 INF] HTTP GET /api/live/events => 200 in 12ms User=admin TraceId=0HNQHMJUTSSNF:0000000F
+[10:20:14 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNJ:00000019
+[10:20:14 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNH:0000001C
+[10:20:14 INF] HTTP GET /api/live/events => 200 in 82ms User=seller_demo TraceId=0HNQHMJUTSSNH:0000001D
+[10:20:14 INF] HTTP GET /api/live/events => 200 in 82ms User=seller_demo TraceId=0HNQHMJUTSSNJ:0000001A
+[10:20:22 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNF:00000010
+[10:20:22 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSN7:00000011
+[10:20:22 INF] HTTP GET /api/live/events => 200 in 57ms User=admin TraceId=0HNQHMJUTSSN7:00000012
+[10:20:22 INF] HTTP GET /api/live/events => 200 in 57ms User=admin TraceId=0HNQHMJUTSSNF:00000011
+[10:20:38 INF] HTTP OPTIONS /api/Categories => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNJ:0000001B
+[10:20:38 INF] HTTP GET /api/Categories => 200 in 12ms User=seller_demo TraceId=0HNQHMJUTSSNJ:0000001C
+[10:20:43 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNJ:0000001D
+[10:20:43 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNH:0000001E
+[10:20:43 INF] HTTP GET /api/live/events => 200 in 3ms User=seller_demo TraceId=0HNQHMJUTSSNH:0000001F
+[10:20:43 INF] HTTP GET /api/live/events => 200 in 4ms User=seller_demo TraceId=0HNQHMJUTSSNJ:0000001E
+[10:20:52 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNF:00000012
+[10:20:52 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSN7:00000013
+[10:20:52 INF] HTTP GET /api/live/events => 200 in 4ms User=anonymous TraceId=0HNQHMJUTSSNF:00000013
+[10:20:52 INF] HTTP GET /api/live/events => 200 in 5ms User=anonymous TraceId=0HNQHMJUTSSN7:00000014
+[10:21:13 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNJ:0000001F
+[10:21:13 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNH:00000020
+[10:21:13 INF] HTTP GET /api/live/events => 200 in 3ms User=seller_demo TraceId=0HNQHMJUTSSNJ:00000020
+[10:21:13 INF] HTTP GET /api/live/events => 200 in 4ms User=seller_demo TraceId=0HNQHMJUTSSNH:00000021
+[10:21:22 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSN7:00000015
+[10:21:22 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNF:00000014
+[10:21:22 INF] HTTP GET /api/live/events => 200 in 54ms User=anonymous TraceId=0HNQHMJUTSSN7:00000016
+[10:21:22 INF] HTTP GET /api/live/events => 200 in 55ms User=anonymous TraceId=0HNQHMJUTSSNF:00000015
+[10:21:43 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNH:00000022
+[10:21:43 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNJ:00000021
+[10:21:44 INF] HTTP GET /api/live/events => 200 in 14ms User=seller_demo TraceId=0HNQHMJUTSSNH:00000023
+[10:21:44 INF] HTTP GET /api/live/events => 200 in 15ms User=seller_demo TraceId=0HNQHMJUTSSNJ:00000022
+[10:21:45 INF] HTTP OPTIONS /api/products => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNJ:00000023
+[10:21:46 INF] HTTP POST /api/products => 201 in 276ms User=seller_demo TraceId=0HNQHMJUTSSNJ:00000024
+[10:21:46 INF] HTTP OPTIONS /api/products/28/images => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNJ:00000025
+[10:21:48 INF] HTTP POST /api/products/28/images => 201 in 2128ms User=seller_demo TraceId=0HNQHMJUTSSNJ:00000026
+[10:21:49 INF] HTTP POST /api/products/28/images => 201 in 966ms User=seller_demo TraceId=0HNQHMJUTSSNJ:00000027
+[10:21:50 INF] HTTP POST /api/products/28/images => 201 in 934ms User=seller_demo TraceId=0HNQHMJUTSSNJ:00000028
+[10:21:50 INF] HTTP OPTIONS /api/products/28 => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNJ:00000029
+[10:21:50 INF] HTTP GET /api/products/28 => 200 in 18ms User=seller_demo TraceId=0HNQHMJUTSSNJ:0000002A
+[10:21:50 INF] HTTP OPTIONS /api/products/28 => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNJ:0000002B
+[10:21:50 INF] HTTP PUT /api/products/28 => 200 in 63ms User=seller_demo TraceId=0HNQHMJUTSSNJ:0000002C
+[10:21:50 INF] HTTP OPTIONS /api/products/me => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNJ:0000002D
+[10:21:50 INF] HTTP GET /api/products/me => 200 in 24ms User=seller_demo TraceId=0HNQHMJUTSSNJ:0000002E
+[10:21:52 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNF:00000016
+[10:21:52 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSN7:00000017
+[10:21:52 INF] HTTP GET /api/live/events => 200 in 2ms User=anonymous TraceId=0HNQHMJUTSSN7:00000018
+[10:21:52 INF] HTTP GET /api/live/events => 200 in 2ms User=anonymous TraceId=0HNQHMJUTSSNF:00000017
+[10:21:55 INF] HTTP OPTIONS /api/support/ai/suggest => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNJ:0000002F
+[10:21:56 INF] Start processing HTTP request POST https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent
+[10:21:56 INF] Sending HTTP request POST https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent
+[10:22:00 INF] Received HTTP response headers after 4103.4195ms - 200
+[10:22:00 INF] End processing HTTP request after 4106.0634ms - 200
+[10:22:00 INF] HTTP POST /api/support/ai/suggest => 200 in 4183ms User=seller_demo TraceId=0HNQHMJUTSSNJ:00000030
+[10:22:13 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNH:00000024
+[10:22:13 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNJ:00000031
+[10:22:13 INF] HTTP GET /api/live/events => 200 in 5ms User=seller_demo TraceId=0HNQHMJUTSSNJ:00000032
+[10:22:14 INF] HTTP GET /api/live/events => 200 in 5ms User=seller_demo TraceId=0HNQHMJUTSSNH:00000025
+[10:22:22 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNF:00000018
+[10:22:22 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSN7:00000019
+[10:22:22 INF] HTTP GET /api/live/events => 200 in 42ms User=anonymous TraceId=0HNQHMJUTSSNF:00000019
+[10:22:22 INF] HTTP GET /api/live/events => 200 in 43ms User=anonymous TraceId=0HNQHMJUTSSN7:0000001A
+[10:22:43 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNH:00000026
+[10:22:43 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNJ:00000033
+[10:22:44 INF] HTTP GET /api/live/events => 200 in 69ms User=seller_demo TraceId=0HNQHMJUTSSNH:00000027
+[10:22:44 INF] HTTP GET /api/live/events => 200 in 70ms User=seller_demo TraceId=0HNQHMJUTSSNJ:00000034
+[10:22:49 INF] HTTP OPTIONS /api/support/ai/suggest => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNJ:00000035
+[10:22:49 INF] Start processing HTTP request POST https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent
+[10:22:49 INF] Sending HTTP request POST https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent
+[10:22:51 INF] Received HTTP response headers after 1608.4214ms - 200
+[10:22:51 INF] End processing HTTP request after 1610.4601ms - 200
+[10:22:51 INF] HTTP POST /api/support/ai/suggest => 200 in 1618ms User=seller_demo TraceId=0HNQHMJUTSSNJ:00000036
+[10:22:52 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSN7:0000001B
+[10:22:52 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNF:0000001A
+[10:22:52 INF] HTTP GET /api/live/events => 200 in 3ms User=anonymous TraceId=0HNQHMJUTSSN7:0000001C
+[10:22:52 INF] HTTP GET /api/live/events => 200 in 4ms User=anonymous TraceId=0HNQHMJUTSSNF:0000001B
+[10:23:13 INF] HTTP GET /hubs/auction => 101 in 280977ms User=seller_demo TraceId=0HNQHMJUTSSNN:00000001
+[10:23:13 INF] HTTP OPTIONS /api/me/live-requests => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNJ:00000037
+[10:23:13 INF] HTTP OPTIONS /api/me/live-requests/eligible-products => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNH:00000028
+[10:23:13 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNO:00000001
+[10:23:13 INF] HTTP GET /api/live/events => 200 in 7ms User=seller_demo TraceId=0HNQHMJUTSSNJ:00000038
+[10:23:13 INF] HTTP GET /api/me/live-requests/eligible-products => 200 in 87ms User=seller_demo TraceId=0HNQHMJUTSSNH:00000029
+[10:23:13 INF] HTTP GET /api/me/live-requests => 200 in 120ms User=seller_demo TraceId=0HNQHMJUTSSNO:00000002
+[10:23:13 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNO:00000003
+[10:23:13 INF] HTTP GET /api/live/events => 200 in 2ms User=seller_demo TraceId=0HNQHMJUTSSNH:0000002A
+[10:23:13 INF] HTTP GET /api/live/events => 200 in 3ms User=seller_demo TraceId=0HNQHMJUTSSNO:00000004
+[10:23:22 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNF:0000001C
+[10:23:22 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSN7:0000001D
+[10:23:22 INF] HTTP GET /api/live/events => 200 in 2ms User=anonymous TraceId=0HNQHMJUTSSN7:0000001E
+[10:23:22 INF] HTTP GET /api/live/events => 200 in 2ms User=anonymous TraceId=0HNQHMJUTSSNF:0000001D
+[10:23:23 INF] HTTP OPTIONS /api/products => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNO:00000005
+[10:23:23 INF] HTTP OPTIONS /api/products => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNH:0000002B
+[10:23:23 INF] HTTP OPTIONS /api/products => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNJ:00000039
+[10:23:23 INF] HTTP OPTIONS /api/products/7 => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNQ:00000001
+[10:23:23 INF] HTTP OPTIONS /api/products/27 => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNP:00000001
+[10:23:23 INF] HTTP OPTIONS /api/products/9 => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNR:00000001
+[10:23:23 INF] HTTP OPTIONS /api/products/5 => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNO:00000006
+[10:23:23 INF] HTTP OPTIONS /api/products/4 => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNH:0000002C
+[10:23:23 INF] HTTP OPTIONS /api/products/26 => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNJ:0000003A
+[10:23:23 INF] HTTP OPTIONS /api/products/6 => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNQ:00000002
+[10:23:23 INF] HTTP OPTIONS /api/products => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNP:00000002
+[10:23:23 INF] HTTP OPTIONS /api/products => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNR:00000002
+[10:23:23 INF] HTTP OPTIONS /api/home => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNO:00000007
+[10:23:23 INF] HTTP OPTIONS /api/Categories => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNH:0000002D
+[10:23:23 INF] HTTP OPTIONS /api/products => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNJ:0000003B
+[10:23:23 INF] HTTP OPTIONS /api/products => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNQ:00000003
+[10:23:23 INF] HTTP GET /api/products/27 => 200 in 69ms User=seller_demo TraceId=0HNQHMJUTSSNJ:0000003C
+[10:23:23 INF] HTTP GET /api/products => 200 in 88ms User=seller_demo TraceId=0HNQHMJUTSSNO:00000008
+[10:23:23 INF] HTTP GET /api/products => 200 in 91ms User=seller_demo TraceId=0HNQHMJUTSSNP:00000003
+[10:23:23 INF] HTTP GET /api/products/5 => 200 in 17ms User=seller_demo TraceId=0HNQHMJUTSSNJ:0000003D
+[10:23:23 INF] HTTP GET /api/products/9 => 200 in 87ms User=seller_demo TraceId=0HNQHMJUTSSNQ:00000004
+[10:23:23 INF] HTTP GET /api/products/7 => 200 in 91ms User=seller_demo TraceId=0HNQHMJUTSSNH:0000002E
+[10:23:23 INF] HTTP GET /api/products/4 => 200 in 5ms User=seller_demo TraceId=0HNQHMJUTSSNO:00000009
+[10:23:23 INF] HTTP GET /api/products/26 => 200 in 8ms User=seller_demo TraceId=0HNQHMJUTSSNP:00000004
+[10:23:23 INF] HTTP GET /api/products/6 => 200 in 8ms User=seller_demo TraceId=0HNQHMJUTSSNJ:0000003E
+[10:23:23 INF] HTTP GET /api/Categories => 200 in 9ms User=seller_demo TraceId=0HNQHMJUTSSNO:0000000A
+[10:23:23 INF] HTTP GET /api/products => 200 in 7ms User=seller_demo TraceId=0HNQHMJUTSSNJ:0000003F
+[10:23:23 INF] HTTP GET /api/products => 200 in 9ms User=seller_demo TraceId=0HNQHMJUTSSNP:00000005
+[10:23:23 INF] HTTP OPTIONS /api/products => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNJ:00000040
+[10:23:23 INF] HTTP GET /api/products => 200 in 118ms User=seller_demo TraceId=0HNQHMJUTSSNR:00000003
+[10:23:23 INF] HTTP GET /api/products => 200 in 10ms User=seller_demo TraceId=0HNQHMJUTSSNO:0000000B
+[10:23:23 INF] HTTP GET /api/products => 200 in 41ms User=seller_demo TraceId=0HNQHMJUTSSNQ:00000005
+[10:23:23 INF] HTTP GET /api/products => 200 in 61ms User=seller_demo TraceId=0HNQHMJUTSSNO:0000000C
+[10:23:24 INF] HTTP GET /api/home => 200 in 212ms User=seller_demo TraceId=0HNQHMJUTSSNH:0000002F
+[10:23:24 INF] HTTP OPTIONS /api/me/live-requests => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNH:00000030
+[10:23:24 INF] HTTP OPTIONS /api/me/live-requests/eligible-products => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNO:0000000D
+[10:23:24 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNQ:00000006
+[10:23:24 INF] HTTP GET /api/live/events => 200 in 8ms User=seller_demo TraceId=0HNQHMJUTSSNH:00000031
+[10:23:24 INF] HTTP GET /api/me/live-requests => 200 in 10ms User=seller_demo TraceId=0HNQHMJUTSSNQ:00000007
+[10:23:24 INF] HTTP GET /api/me/live-requests/eligible-products => 200 in 10ms User=seller_demo TraceId=0HNQHMJUTSSNO:0000000E
+[10:23:43 INF] HTTP OPTIONS /api/products => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNO:0000000F
+[10:23:43 INF] HTTP OPTIONS /api/products => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNQ:00000008
+[10:23:43 INF] HTTP OPTIONS /api/products/27 => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNR:00000004
+[10:23:43 INF] HTTP OPTIONS /api/products => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNH:00000032
+[10:23:43 INF] HTTP OPTIONS /api/products/7 => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNP:00000006
+[10:23:43 INF] HTTP OPTIONS /api/products/9 => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNJ:00000041
+[10:23:43 INF] HTTP OPTIONS /api/products/5 => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNO:00000010
+[10:23:43 INF] HTTP OPTIONS /api/products/4 => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNQ:00000009
+[10:23:43 INF] HTTP OPTIONS /api/products/26 => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNR:00000005
+[10:23:43 INF] HTTP OPTIONS /api/products/6 => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNH:00000033
+[10:23:43 INF] HTTP OPTIONS /api/products => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNP:00000007
+[10:23:43 INF] HTTP OPTIONS /api/products => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNJ:00000042
+[10:23:43 INF] HTTP OPTIONS /api/home => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNO:00000011
+[10:23:43 INF] HTTP OPTIONS /api/Categories => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNQ:0000000A
+[10:23:43 INF] HTTP OPTIONS /api/products => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNR:00000006
+[10:23:43 INF] HTTP OPTIONS /api/products => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNH:00000034
+[10:23:43 INF] HTTP GET /api/products/27 => 200 in 39ms User=seller_demo TraceId=0HNQHMJUTSSNO:00000012
+[10:23:43 INF] HTTP GET /api/products/9 => 200 in 35ms User=seller_demo TraceId=0HNQHMJUTSSNH:00000035
+[10:23:43 INF] HTTP GET /api/products/5 => 200 in 5ms User=seller_demo TraceId=0HNQHMJUTSSNO:00000013
+[10:23:43 INF] HTTP GET /api/products/4 => 200 in 10ms User=seller_demo TraceId=0HNQHMJUTSSNH:00000036
+[10:23:43 INF] HTTP GET /api/products/7 => 200 in 54ms User=seller_demo TraceId=0HNQHMJUTSSNR:00000007
+[10:23:43 INF] HTTP GET /api/products/6 => 200 in 7ms User=seller_demo TraceId=0HNQHMJUTSSNH:00000037
+[10:23:43 INF] HTTP GET /api/products/26 => 200 in 16ms User=seller_demo TraceId=0HNQHMJUTSSNO:00000014
+[10:23:43 INF] HTTP GET /api/Categories => 200 in 14ms User=seller_demo TraceId=0HNQHMJUTSSNO:00000015
+[10:23:43 INF] HTTP GET /api/products => 200 in 103ms User=seller_demo TraceId=0HNQHMJUTSSNJ:00000043
+[10:23:43 INF] HTTP GET /api/products => 200 in 111ms User=seller_demo TraceId=0HNQHMJUTSSNP:00000008
+[10:23:43 INF] HTTP OPTIONS /api/products => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNP:00000009
+[10:23:43 INF] HTTP GET /api/products => 200 in 12ms User=seller_demo TraceId=0HNQHMJUTSSNJ:00000044
+[10:23:43 INF] HTTP GET /api/products => 200 in 123ms User=seller_demo TraceId=0HNQHMJUTSSNQ:0000000B
+[10:23:43 INF] HTTP GET /api/products => 200 in 10ms User=seller_demo TraceId=0HNQHMJUTSSNJ:00000045
+[10:23:43 INF] HTTP GET /api/products => 200 in 76ms User=seller_demo TraceId=0HNQHMJUTSSNR:00000008
+[10:23:43 INF] HTTP GET /api/products => 200 in 59ms User=seller_demo TraceId=0HNQHMJUTSSNO:00000016
+[10:23:43 INF] HTTP GET /api/products => 200 in 62ms User=seller_demo TraceId=0HNQHMJUTSSNP:0000000A
+[10:23:43 INF] HTTP GET /api/home => 200 in 230ms User=seller_demo TraceId=0HNQHMJUTSSNH:00000038
+[10:23:43 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNH:00000039
+[10:23:43 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNP:0000000B
+[10:23:44 INF] HTTP GET /api/live/events => 200 in 55ms User=seller_demo TraceId=0HNQHMJUTSSNP:0000000C
+[10:23:44 INF] HTTP GET /api/live/events => 200 in 55ms User=seller_demo TraceId=0HNQHMJUTSSNH:0000003A
+[10:23:46 INF] HTTP GET /hubs/live => 101 in 362238ms User=anonymous TraceId=0HNQHMJUTSSNM:00000001
+[10:23:52 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNF:0000001E
+[10:23:52 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSN7:0000001F
+[10:23:52 INF] HTTP GET /api/live/events => 200 in 1ms User=anonymous TraceId=0HNQHMJUTSSNF:0000001F
+[10:23:52 INF] HTTP GET /api/live/events => 200 in 2ms User=anonymous TraceId=0HNQHMJUTSSN7:00000020
+[10:24:17 INF] HTTP GET /hubs/support => 101 in 447846ms User=admin TraceId=0HNQHMJUTSSND:00000001
+[10:24:17 INF] HTTP OPTIONS /api/Orders => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSN7:00000021
+[10:24:17 INF] HTTP GET /api/Orders => 401 in 18ms User=anonymous TraceId=0HNQHMJUTSSN7:00000022
+[10:24:18 INF] HTTP GET /api/Orders => 401 in 0ms User=anonymous TraceId=0HNQHMJUTSSN7:00000023
+[10:24:18 INF] HTTP GET /api/Orders => 401 in 0ms User=anonymous TraceId=0HNQHMJUTSSN7:00000024
+[10:24:22 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSN7:00000025
+[10:24:22 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNF:00000020
+[10:24:22 INF] HTTP GET /api/live/events => 200 in 1ms User=anonymous TraceId=0HNQHMJUTSSN7:00000026
+[10:24:22 INF] HTTP GET /api/live/events => 200 in 3ms User=anonymous TraceId=0HNQHMJUTSSNF:00000021
+[10:24:25 INF] HTTP OPTIONS /api/products => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNS:00000001
+[10:24:25 INF] HTTP OPTIONS /api/products => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNT:00000001
+[10:24:25 INF] HTTP OPTIONS /api/products => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNU:00000001
+[10:24:25 INF] HTTP OPTIONS /api/products/27 => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNV:00000001
+[10:24:25 INF] HTTP OPTIONS /api/products/9 => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSO1:00000001
+[10:24:25 INF] HTTP OPTIONS /api/products/7 => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSO0:00000001
+[10:24:25 INF] HTTP OPTIONS /api/products/5 => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNS:00000002
+[10:24:25 INF] HTTP OPTIONS /api/products/4 => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNT:00000002
+[10:24:25 INF] HTTP OPTIONS /api/products/26 => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNU:00000002
+[10:24:25 INF] HTTP OPTIONS /api/products/6 => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNV:00000002
+[10:24:25 INF] HTTP OPTIONS /api/products => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSO1:00000002
+[10:24:25 INF] HTTP OPTIONS /api/products => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSO0:00000002
+[10:24:25 INF] HTTP OPTIONS /api/home => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNS:00000003
+[10:24:25 INF] HTTP OPTIONS /api/Categories => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNT:00000003
+[10:24:25 INF] HTTP OPTIONS /api/products => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNU:00000003
+[10:24:25 INF] HTTP OPTIONS /api/products => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNV:00000003
+[10:24:25 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSO0:00000003
+[10:24:25 INF] HTTP OPTIONS /api/Categories => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSO1:00000003
+[10:24:25 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNS:00000004
+[10:24:25 INF] HTTP OPTIONS /hubs/live/negotiate => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNT:00000004
+[10:24:25 INF] HTTP POST /hubs/live/negotiate => 200 in 0ms User=anonymous TraceId=0HNQHMJUTSSO2:00000001
+[10:24:25 INF] HTTP OPTIONS /api/products => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNT:00000005
+[10:24:25 INF] HTTP GET /api/products => 200 in 4ms User=anonymous TraceId=0HNQHMJUTSSNT:00000006
+[10:24:25 INF] HTTP GET /api/live/events => 200 in 2ms User=anonymous TraceId=0HNQHMJUTSSNS:00000005
+[10:24:25 INF] HTTP GET /api/live/events => 200 in 2ms User=anonymous TraceId=0HNQHMJUTSSNT:00000007
+[10:24:27 INF] HTTP GET /hubs/live => 101 in 2100ms User=anonymous TraceId=0HNQHMJUTSSO3:00000001
+[10:24:27 INF] HTTP GET /api/products => 200 in 3ms User=anonymous TraceId=0HNQHMJUTSSNS:00000006
+[10:24:27 INF] HTTP OPTIONS /hubs/live/negotiate => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNV:00000004
+[10:24:27 INF] HTTP GET /api/products => 200 in 6ms User=anonymous TraceId=0HNQHMJUTSSNT:00000008
+[10:24:27 INF] HTTP POST /hubs/live/negotiate => 200 in 0ms User=anonymous TraceId=0HNQHMJUTSSO2:00000002
+[10:24:27 INF] HTTP GET /api/products/27 => 200 in 7ms User=anonymous TraceId=0HNQHMJUTSSO1:00000004
+[10:24:27 INF] HTTP GET /api/products => 200 in 8ms User=anonymous TraceId=0HNQHMJUTSSO0:00000004
+[10:24:27 INF] HTTP GET /api/products/7 => 200 in 8ms User=anonymous TraceId=0HNQHMJUTSSNU:00000004
+[10:24:27 INF] HTTP GET /api/products/5 => 200 in 7ms User=anonymous TraceId=0HNQHMJUTSSNS:00000007
+[10:24:27 INF] HTTP GET /api/products/9 => 200 in 8ms User=anonymous TraceId=0HNQHMJUTSSNV:00000005
+[10:24:27 INF] HTTP GET /api/products/4 => 200 in 7ms User=anonymous TraceId=0HNQHMJUTSSNT:00000009
+[10:24:27 WRN] Handled exception 404. TraceId=0HNQHMJUTSSO1:00000005 GET /api/products/26
+BidNet.Services.ApiException: Khìng tçm th?y s?n ph?m.
+   at BidNet.Services.ProductService.GetAsync(Int32 id, CancellationToken ct) in D:\all_my_project\BidNet\Services\ProductService.cs:line 79
+   at BidNet.Controllers.ProductController.Get(Int32 id, CancellationToken ct) in D:\all_my_project\BidNet\Controllers\ProductController.cs:line 31
+   at lambda_method438(Closure, Object)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.AwaitableObjectResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Awaited|12_0(ControllerActionInvoker invoker, ValueTask`1 actionResultValueTask)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Microsoft.AspNetCore.Diagnostics.StatusCodePagesMiddleware.Invoke(HttpContext context)
+   at BidNet.Middleware.ExceptionHandlingMiddleware.InvokeAsync(HttpContext context) in D:\all_my_project\BidNet\Middleware\ExceptionHandlingMiddleware.cs:line 33
+[10:24:27 INF] HTTP GET /api/products/6 => 200 in 7ms User=anonymous TraceId=0HNQHMJUTSSO0:00000005
+[10:24:27 INF] HTTP GET /api/products/26 => 404 in 8ms User=anonymous TraceId=0HNQHMJUTSSO1:00000005
+[10:24:27 INF] HTTP GET /api/Categories => 200 in 2ms User=anonymous TraceId=0HNQHMJUTSSNV:00000006
+[10:24:27 INF] HTTP GET /api/products => 200 in 4ms User=anonymous TraceId=0HNQHMJUTSSNU:00000005
+[10:24:27 INF] HTTP GET /api/live/events => 200 in 2ms User=anonymous TraceId=0HNQHMJUTSSO1:00000006
+[10:24:27 INF] HTTP GET /api/live/events => 200 in 3ms User=anonymous TraceId=0HNQHMJUTSSNV:00000007
+[10:24:27 INF] HTTP GET /api/products => 200 in 9ms User=anonymous TraceId=0HNQHMJUTSSNT:0000000A
+[10:24:27 INF] HTTP GET /api/products => 200 in 8ms User=anonymous TraceId=0HNQHMJUTSSO0:00000006
+[10:24:27 INF] HTTP GET /api/home => 200 in 15ms User=anonymous TraceId=0HNQHMJUTSSNS:00000008
+[10:24:27 INF] HTTP GET /api/Categories => 200 in 1ms User=anonymous TraceId=0HNQHMJUTSSO1:00000007
+[10:24:27 INF] HTTP GET /api/products => 200 in 6ms User=anonymous TraceId=0HNQHMJUTSSNU:00000006
+[10:24:27 INF] HTTP GET /api/products => 200 in 5ms User=anonymous TraceId=0HNQHMJUTSSNU:00000007
+[10:24:27 INF] HTTP GET /api/live/events => 200 in 2ms User=anonymous TraceId=0HNQHMJUTSSO1:00000008
+[10:24:27 INF] HTTP GET /api/live/events => 200 in 2ms User=anonymous TraceId=0HNQHMJUTSSNU:00000008
+[10:24:28 INF] HTTP GET /hubs/live => 101 in 406ms User=anonymous TraceId=0HNQHMJUTSSO4:00000001
+[10:24:28 INF] HTTP GET /api/products => 200 in 4ms User=anonymous TraceId=0HNQHMJUTSSO1:00000009
+[10:24:28 INF] HTTP GET /api/products/27 => 200 in 4ms User=anonymous TraceId=0HNQHMJUTSSO0:00000007
+[10:24:28 INF] HTTP GET /api/products/9 => 200 in 5ms User=anonymous TraceId=0HNQHMJUTSSNV:00000008
+[10:24:28 INF] HTTP GET /api/products => 200 in 8ms User=anonymous TraceId=0HNQHMJUTSSNS:00000009
+[10:24:28 INF] HTTP GET /api/products/7 => 200 in 11ms User=anonymous TraceId=0HNQHMJUTSSNT:0000000B
+[10:24:28 INF] HTTP GET /api/products/5 => 200 in 7ms User=anonymous TraceId=0HNQHMJUTSSO1:0000000A
+[10:24:28 WRN] Handled exception 404. TraceId=0HNQHMJUTSSNV:00000009 GET /api/products/26
+BidNet.Services.ApiException: Khìng tçm th?y s?n ph?m.
+   at BidNet.Services.ProductService.GetAsync(Int32 id, CancellationToken ct) in D:\all_my_project\BidNet\Services\ProductService.cs:line 79
+   at BidNet.Controllers.ProductController.Get(Int32 id, CancellationToken ct) in D:\all_my_project\BidNet\Controllers\ProductController.cs:line 31
+   at lambda_method438(Closure, Object)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.AwaitableObjectResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Awaited|12_0(ControllerActionInvoker invoker, ValueTask`1 actionResultValueTask)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Microsoft.AspNetCore.Diagnostics.StatusCodePagesMiddleware.Invoke(HttpContext context)
+   at BidNet.Middleware.ExceptionHandlingMiddleware.InvokeAsync(HttpContext context) in D:\all_my_project\BidNet\Middleware\ExceptionHandlingMiddleware.cs:line 33
+[10:24:28 INF] HTTP GET /api/products/4 => 200 in 6ms User=anonymous TraceId=0HNQHMJUTSSO0:00000008
+[10:24:28 INF] HTTP OPTIONS /hubs/live/negotiate => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNS:0000000A
+[10:24:28 INF] HTTP GET /api/products/26 => 404 in 7ms User=anonymous TraceId=0HNQHMJUTSSNV:00000009
+[10:24:28 INF] HTTP GET /api/products => 200 in 20ms User=anonymous TraceId=0HNQHMJUTSSNU:00000009
+[10:24:28 INF] HTTP GET /api/Categories => 200 in 1ms User=anonymous TraceId=0HNQHMJUTSSNS:0000000B
+[10:24:28 INF] HTTP GET /api/products => 200 in 4ms User=anonymous TraceId=0HNQHMJUTSSO1:0000000B
+[10:24:28 INF] HTTP GET /api/products/6 => 200 in 7ms User=anonymous TraceId=0HNQHMJUTSSNT:0000000C
+[10:24:28 INF] HTTP POST /hubs/live/negotiate => 200 in 0ms User=anonymous TraceId=0HNQHMJUTSSO2:00000003
+[10:24:28 INF] HTTP GET /api/products => 200 in 4ms User=anonymous TraceId=0HNQHMJUTSSNU:0000000A
+[10:24:28 INF] HTTP GET /api/products => 200 in 5ms User=anonymous TraceId=0HNQHMJUTSSNV:0000000A
+[10:24:28 INF] HTTP GET /api/live/events => 200 in 2ms User=anonymous TraceId=0HNQHMJUTSSO1:0000000C
+[10:24:28 INF] HTTP GET /api/live/events => 200 in 2ms User=anonymous TraceId=0HNQHMJUTSSNS:0000000C
+[10:24:28 INF] HTTP GET /api/home => 200 in 11ms User=anonymous TraceId=0HNQHMJUTSSO0:00000009
+[10:24:28 INF] HTTP GET /api/Categories => 200 in 1ms User=anonymous TraceId=0HNQHMJUTSSNU:0000000B
+[10:24:28 INF] HTTP GET /api/products => 200 in 4ms User=anonymous TraceId=0HNQHMJUTSSNT:0000000D
+[10:24:28 INF] HTTP GET /api/products => 200 in 3ms User=anonymous TraceId=0HNQHMJUTSSNT:0000000E
+[10:24:28 INF] HTTP GET /api/products => 200 in 4ms User=anonymous TraceId=0HNQHMJUTSSO0:0000000A
+[10:24:28 INF] HTTP GET /api/products => 200 in 4ms User=anonymous TraceId=0HNQHMJUTSSNU:0000000C
+[10:24:28 INF] HTTP OPTIONS /hubs/live/negotiate => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNT:0000000F
+[10:24:28 INF] HTTP POST /hubs/live/negotiate => 200 in 0ms User=anonymous TraceId=0HNQHMJUTSSO2:00000004
+[10:24:28 INF] HTTP GET /api/products/27 => 200 in 10ms User=anonymous TraceId=0HNQHMJUTSSNS:0000000D
+[10:24:28 INF] HTTP GET /api/products/9 => 200 in 13ms User=anonymous TraceId=0HNQHMJUTSSNV:0000000B
+[10:24:28 INF] HTTP GET /api/products/7 => 200 in 16ms User=anonymous TraceId=0HNQHMJUTSSO1:0000000D
+[10:24:28 INF] HTTP GET /api/products/4 => 200 in 8ms User=anonymous TraceId=0HNQHMJUTSSO0:0000000B
+[10:24:28 WRN] Handled exception 404. TraceId=0HNQHMJUTSSNU:0000000D GET /api/products/26
+BidNet.Services.ApiException: Khìng tçm th?y s?n ph?m.
+   at BidNet.Services.ProductService.GetAsync(Int32 id, CancellationToken ct) in D:\all_my_project\BidNet\Services\ProductService.cs:line 79
+   at BidNet.Controllers.ProductController.Get(Int32 id, CancellationToken ct) in D:\all_my_project\BidNet\Controllers\ProductController.cs:line 31
+   at lambda_method438(Closure, Object)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.AwaitableObjectResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Awaited|12_0(ControllerActionInvoker invoker, ValueTask`1 actionResultValueTask)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Microsoft.AspNetCore.Diagnostics.StatusCodePagesMiddleware.Invoke(HttpContext context)
+   at BidNet.Middleware.ExceptionHandlingMiddleware.InvokeAsync(HttpContext context) in D:\all_my_project\BidNet\Middleware\ExceptionHandlingMiddleware.cs:line 33
+[10:24:28 INF] HTTP GET /api/products/5 => 200 in 13ms User=anonymous TraceId=0HNQHMJUTSSNT:00000010
+[10:24:28 INF] HTTP GET /api/products/26 => 404 in 11ms User=anonymous TraceId=0HNQHMJUTSSNU:0000000D
+[10:24:28 INF] HTTP GET /api/Categories => 200 in 5ms User=anonymous TraceId=0HNQHMJUTSSO0:0000000C
+[10:24:28 INF] HTTP GET /api/products => 200 in 8ms User=anonymous TraceId=0HNQHMJUTSSNV:0000000C
+[10:24:28 INF] HTTP GET /api/products => 200 in 5ms User=anonymous TraceId=0HNQHMJUTSSNT:00000011
+[10:24:28 INF] HTTP GET /api/products/6 => 200 in 14ms User=anonymous TraceId=0HNQHMJUTSSNS:0000000E
+[10:24:28 INF] HTTP GET /api/products => 200 in 8ms User=anonymous TraceId=0HNQHMJUTSSNU:0000000E
+[10:24:28 INF] HTTP GET /api/live/events => 200 in 2ms User=anonymous TraceId=0HNQHMJUTSSO0:0000000D
+[10:24:28 INF] HTTP GET /api/live/events => 200 in 2ms User=anonymous TraceId=0HNQHMJUTSSNV:0000000D
+[10:24:28 INF] HTTP GET /api/Categories => 200 in 1ms User=anonymous TraceId=0HNQHMJUTSSNS:0000000F
+[10:24:28 INF] HTTP GET /api/products => 200 in 4ms User=anonymous TraceId=0HNQHMJUTSSNT:00000012
+[10:24:28 INF] HTTP GET /api/home => 200 in 18ms User=anonymous TraceId=0HNQHMJUTSSO1:0000000E
+[10:24:28 INF] HTTP GET /api/products/27 => 200 in 7ms User=anonymous TraceId=0HNQHMJUTSSNV:0000000E
+[10:24:28 INF] HTTP GET /api/products => 200 in 10ms User=anonymous TraceId=0HNQHMJUTSSO1:0000000F
+[10:24:28 INF] HTTP GET /api/products => 200 in 7ms User=anonymous TraceId=0HNQHMJUTSSNS:00000010
+[10:24:28 INF] HTTP GET /api/products => 200 in 8ms User=anonymous TraceId=0HNQHMJUTSSNT:00000013
+[10:24:28 INF] HTTP GET /api/products/9 => 200 in 7ms User=anonymous TraceId=0HNQHMJUTSSNU:0000000F
+[10:24:28 INF] HTTP GET /api/products/7 => 200 in 8ms User=anonymous TraceId=0HNQHMJUTSSO0:0000000E
+[10:24:28 WRN] Handled exception 404. TraceId=0HNQHMJUTSSNS:00000011 GET /api/products/26
+BidNet.Services.ApiException: Khìng tçm th?y s?n ph?m.
+   at BidNet.Services.ProductService.GetAsync(Int32 id, CancellationToken ct) in D:\all_my_project\BidNet\Services\ProductService.cs:line 79
+   at BidNet.Controllers.ProductController.Get(Int32 id, CancellationToken ct) in D:\all_my_project\BidNet\Controllers\ProductController.cs:line 31
+   at lambda_method438(Closure, Object)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.AwaitableObjectResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Awaited|12_0(ControllerActionInvoker invoker, ValueTask`1 actionResultValueTask)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Microsoft.AspNetCore.Diagnostics.StatusCodePagesMiddleware.Invoke(HttpContext context)
+   at BidNet.Middleware.ExceptionHandlingMiddleware.InvokeAsync(HttpContext context) in D:\all_my_project\BidNet\Middleware\ExceptionHandlingMiddleware.cs:line 33
+[10:24:28 INF] HTTP GET /api/products/5 => 200 in 5ms User=anonymous TraceId=0HNQHMJUTSSNV:0000000F
+[10:24:28 INF] HTTP GET /api/products => 200 in 5ms User=anonymous TraceId=0HNQHMJUTSSNU:00000010
+[10:24:28 INF] HTTP GET /api/products/26 => 404 in 6ms User=anonymous TraceId=0HNQHMJUTSSNS:00000011
+[10:24:28 INF] HTTP GET /api/products/4 => 200 in 8ms User=anonymous TraceId=0HNQHMJUTSSO1:00000010
+[10:24:28 INF] HTTP GET /api/products/6 => 200 in 8ms User=anonymous TraceId=0HNQHMJUTSSNT:00000014
+[10:24:28 INF] HTTP GET /api/Categories => 200 in 2ms User=anonymous TraceId=0HNQHMJUTSSNV:00000010
+[10:24:28 INF] HTTP OPTIONS /hubs/live/negotiate => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNU:00000011
+[10:24:28 INF] HTTP GET /api/home => 200 in 10ms User=anonymous TraceId=0HNQHMJUTSSO0:0000000F
+[10:24:28 INF] HTTP GET /api/live/events => 200 in 2ms User=anonymous TraceId=0HNQHMJUTSSO1:00000011
+[10:24:28 INF] HTTP GET /api/live/events => 200 in 2ms User=anonymous TraceId=0HNQHMJUTSSNV:00000011
+[10:24:28 INF] HTTP POST /hubs/live/negotiate => 200 in 0ms User=anonymous TraceId=0HNQHMJUTSSO2:00000005
+[10:24:28 INF] HTTP GET /api/products => 200 in 5ms User=anonymous TraceId=0HNQHMJUTSSNS:00000012
+[10:24:28 INF] HTTP GET /api/Categories => 200 in 1ms User=anonymous TraceId=0HNQHMJUTSSO0:00000010
+[10:24:28 INF] HTTP GET /api/products => 200 in 4ms User=anonymous TraceId=0HNQHMJUTSSNT:00000015
+[10:24:28 INF] HTTP GET /api/products => 200 in 5ms User=anonymous TraceId=0HNQHMJUTSSNU:00000012
+[10:24:28 INF] HTTP GET /api/products => 200 in 4ms User=anonymous TraceId=0HNQHMJUTSSNU:00000013
+[10:24:28 INF] HTTP GET /api/products => 200 in 6ms User=anonymous TraceId=0HNQHMJUTSSO0:00000011
+[10:24:28 INF] HTTP GET /api/products/27 => 200 in 5ms User=anonymous TraceId=0HNQHMJUTSSNS:00000013
+[10:24:28 INF] HTTP GET /api/products/7 => 200 in 6ms User=anonymous TraceId=0HNQHMJUTSSNV:00000012
+[10:24:28 INF] HTTP GET /api/products => 200 in 6ms User=anonymous TraceId=0HNQHMJUTSSNT:00000016
+[10:24:28 INF] HTTP GET /api/products/9 => 200 in 7ms User=anonymous TraceId=0HNQHMJUTSSO1:00000012
+[10:24:28 INF] HTTP OPTIONS /hubs/live/negotiate => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNT:00000017
+[10:24:28 WRN] Handled exception 404. TraceId=0HNQHMJUTSSNS:00000014 GET /api/products/26
+BidNet.Services.ApiException: Khìng tçm th?y s?n ph?m.
+   at BidNet.Services.ProductService.GetAsync(Int32 id, CancellationToken ct) in D:\all_my_project\BidNet\Services\ProductService.cs:line 79
+   at BidNet.Controllers.ProductController.Get(Int32 id, CancellationToken ct) in D:\all_my_project\BidNet\Controllers\ProductController.cs:line 31
+   at lambda_method438(Closure, Object)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.AwaitableObjectResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Awaited|12_0(ControllerActionInvoker invoker, ValueTask`1 actionResultValueTask)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Microsoft.AspNetCore.Diagnostics.StatusCodePagesMiddleware.Invoke(HttpContext context)
+   at BidNet.Middleware.ExceptionHandlingMiddleware.InvokeAsync(HttpContext context) in D:\all_my_project\BidNet\Middleware\ExceptionHandlingMiddleware.cs:line 33
+[10:24:28 INF] HTTP GET /api/products/5 => 200 in 7ms User=anonymous TraceId=0HNQHMJUTSSNU:00000014
+[10:24:28 INF] HTTP GET /api/products/6 => 200 in 5ms User=anonymous TraceId=0HNQHMJUTSSNV:00000013
+[10:24:28 INF] HTTP GET /api/products/4 => 200 in 7ms User=anonymous TraceId=0HNQHMJUTSSO0:00000012
+[10:24:28 INF] HTTP GET /api/products/26 => 404 in 7ms User=anonymous TraceId=0HNQHMJUTSSNS:00000014
+[10:24:28 INF] HTTP GET /api/products => 200 in 6ms User=anonymous TraceId=0HNQHMJUTSSO1:00000013
+[10:24:28 INF] HTTP POST /hubs/live/negotiate => 200 in 0ms User=anonymous TraceId=0HNQHMJUTSSO2:00000006
+[10:24:28 INF] HTTP GET /api/Categories => 200 in 1ms User=anonymous TraceId=0HNQHMJUTSSNU:00000015
+[10:24:28 INF] HTTP GET /api/products => 200 in 3ms User=anonymous TraceId=0HNQHMJUTSSO0:00000013
+[10:24:28 INF] HTTP GET /api/live/events => 200 in 1ms User=anonymous TraceId=0HNQHMJUTSSNS:00000015
+[10:24:28 INF] HTTP GET /api/live/events => 200 in 1ms User=anonymous TraceId=0HNQHMJUTSSO1:00000014
+[10:24:28 INF] HTTP GET /api/products => 200 in 4ms User=anonymous TraceId=0HNQHMJUTSSNV:00000014
+[10:24:28 INF] HTTP GET /api/home => 200 in 12ms User=anonymous TraceId=0HNQHMJUTSSNT:00000018
+[10:24:28 INF] HTTP GET /api/products => 200 in 4ms User=anonymous TraceId=0HNQHMJUTSSNU:00000016
+[10:24:28 INF] HTTP GET /api/Categories => 200 in 1ms User=anonymous TraceId=0HNQHMJUTSSO0:00000014
+[10:24:28 INF] HTTP GET /api/products => 200 in 5ms User=anonymous TraceId=0HNQHMJUTSSNU:00000017
+[10:24:28 INF] HTTP GET /hubs/live => 101 in 11ms User=anonymous TraceId=0HNQHMJUTSSO5:00000001
+[10:24:29 INF] HTTP OPTIONS /hubs/live/negotiate => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSO1:00000015
+[10:24:29 INF] HTTP GET /api/products => 200 in 9ms User=anonymous TraceId=0HNQHMJUTSSO0:00000015
+[10:24:29 INF] HTTP GET /api/products => 200 in 9ms User=anonymous TraceId=0HNQHMJUTSSNV:00000015
+[10:24:29 INF] HTTP POST /hubs/live/negotiate => 200 in 0ms User=anonymous TraceId=0HNQHMJUTSSO2:00000007
+[10:24:29 INF] HTTP GET /api/products/27 => 200 in 11ms User=anonymous TraceId=0HNQHMJUTSSNS:00000016
+[10:24:29 INF] HTTP GET /api/products/7 => 200 in 13ms User=anonymous TraceId=0HNQHMJUTSSO6:00000001
+[10:24:29 INF] HTTP GET /api/products/9 => 200 in 11ms User=anonymous TraceId=0HNQHMJUTSSO1:00000016
+[10:24:29 INF] HTTP GET /api/products => 200 in 19ms User=anonymous TraceId=0HNQHMJUTSSNT:00000019
+[10:24:29 INF] HTTP GET /api/products/5 => 200 in 6ms User=anonymous TraceId=0HNQHMJUTSSO0:00000016
+[10:24:29 INF] HTTP GET /api/products/4 => 200 in 6ms User=anonymous TraceId=0HNQHMJUTSSNV:00000016
+[10:24:29 WRN] Handled exception 404. TraceId=0HNQHMJUTSSNS:00000017 GET /api/products/26
+BidNet.Services.ApiException: Khìng tçm th?y s?n ph?m.
+   at BidNet.Services.ProductService.GetAsync(Int32 id, CancellationToken ct) in D:\all_my_project\BidNet\Services\ProductService.cs:line 79
+   at BidNet.Controllers.ProductController.Get(Int32 id, CancellationToken ct) in D:\all_my_project\BidNet\Controllers\ProductController.cs:line 31
+   at lambda_method438(Closure, Object)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.AwaitableObjectResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Awaited|12_0(ControllerActionInvoker invoker, ValueTask`1 actionResultValueTask)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Microsoft.AspNetCore.Diagnostics.StatusCodePagesMiddleware.Invoke(HttpContext context)
+   at BidNet.Middleware.ExceptionHandlingMiddleware.InvokeAsync(HttpContext context) in D:\all_my_project\BidNet\Middleware\ExceptionHandlingMiddleware.cs:line 33
+[10:24:29 INF] HTTP GET /api/products => 200 in 3ms User=anonymous TraceId=0HNQHMJUTSSO1:00000017
+[10:24:29 INF] HTTP GET /api/products/26 => 404 in 6ms User=anonymous TraceId=0HNQHMJUTSSNS:00000017
+[10:24:29 INF] HTTP GET /api/Categories => 200 in 1ms User=anonymous TraceId=0HNQHMJUTSSO0:00000017
+[10:24:29 INF] HTTP GET /api/products/6 => 200 in 6ms User=anonymous TraceId=0HNQHMJUTSSO6:00000002
+[10:24:29 INF] HTTP GET /api/products => 200 in 5ms User=anonymous TraceId=0HNQHMJUTSSNV:00000017
+[10:24:29 INF] HTTP GET /api/live/events => 200 in 2ms User=anonymous TraceId=0HNQHMJUTSSO0:00000018
+[10:24:29 INF] HTTP GET /api/live/events => 200 in 3ms User=anonymous TraceId=0HNQHMJUTSSNS:00000018
+[10:24:29 INF] HTTP GET /api/products => 200 in 5ms User=anonymous TraceId=0HNQHMJUTSSO1:00000018
+[10:24:29 INF] HTTP GET /api/Categories => 200 in 2ms User=anonymous TraceId=0HNQHMJUTSSNV:00000018
+[10:24:29 INF] HTTP GET /api/home => 200 in 13ms User=anonymous TraceId=0HNQHMJUTSSNT:0000001A
+[10:24:29 INF] HTTP GET /api/products => 200 in 4ms User=anonymous TraceId=0HNQHMJUTSSO6:00000003
+[10:24:29 INF] HTTP GET /hubs/live => 101 in 33ms User=anonymous TraceId=0HNQHMJUTSSO7:00000001
+[10:24:29 INF] HTTP GET /api/products => 200 in 3ms User=anonymous TraceId=0HNQHMJUTSSO6:00000004
+[10:24:29 INF] HTTP GET /api/products => 200 in 3ms User=anonymous TraceId=0HNQHMJUTSSNT:0000001B
+[10:24:29 INF] HTTP GET /api/products/7 => 200 in 3ms User=anonymous TraceId=0HNQHMJUTSSO0:00000019
+[10:24:29 INF] HTTP GET /api/products/27 => 200 in 4ms User=anonymous TraceId=0HNQHMJUTSSNS:00000019
+[10:24:29 INF] HTTP GET /api/products/9 => 200 in 3ms User=anonymous TraceId=0HNQHMJUTSSO1:00000019
+[10:24:29 INF] HTTP GET /api/products => 200 in 4ms User=anonymous TraceId=0HNQHMJUTSSNV:00000019
+[10:24:29 INF] HTTP OPTIONS /hubs/live/negotiate => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSO1:0000001A
+[10:24:29 WRN] Handled exception 404. TraceId=0HNQHMJUTSSO0:0000001A GET /api/products/26
+BidNet.Services.ApiException: Khìng tçm th?y s?n ph?m.
+   at BidNet.Services.ProductService.GetAsync(Int32 id, CancellationToken ct) in D:\all_my_project\BidNet\Services\ProductService.cs:line 79
+   at BidNet.Controllers.ProductController.Get(Int32 id, CancellationToken ct) in D:\all_my_project\BidNet\Controllers\ProductController.cs:line 31
+   at lambda_method438(Closure, Object)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.AwaitableObjectResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Awaited|12_0(ControllerActionInvoker invoker, ValueTask`1 actionResultValueTask)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Microsoft.AspNetCore.Diagnostics.StatusCodePagesMiddleware.Invoke(HttpContext context)
+   at BidNet.Middleware.ExceptionHandlingMiddleware.InvokeAsync(HttpContext context) in D:\all_my_project\BidNet\Middleware\ExceptionHandlingMiddleware.cs:line 33
+[10:24:29 INF] HTTP GET /api/products/6 => 200 in 4ms User=anonymous TraceId=0HNQHMJUTSSNS:0000001A
+[10:24:29 INF] HTTP GET /api/products/26 => 404 in 6ms User=anonymous TraceId=0HNQHMJUTSSO0:0000001A
+[10:24:29 INF] HTTP GET /api/products/4 => 200 in 7ms User=anonymous TraceId=0HNQHMJUTSSNT:0000001C
+[10:24:29 INF] HTTP GET /api/products/5 => 200 in 12ms User=anonymous TraceId=0HNQHMJUTSSO6:00000005
+[10:24:29 INF] HTTP GET /api/products => 200 in 8ms User=anonymous TraceId=0HNQHMJUTSSNV:0000001A
+[10:24:29 INF] HTTP GET /api/Categories => 200 in 2ms User=anonymous TraceId=0HNQHMJUTSSNS:0000001B
+[10:24:29 INF] HTTP POST /hubs/live/negotiate => 200 in 0ms User=anonymous TraceId=0HNQHMJUTSSO2:00000008
+[10:24:29 INF] HTTP GET /api/products => 200 in 4ms User=anonymous TraceId=0HNQHMJUTSSNT:0000001D
+[10:24:29 INF] HTTP GET /api/products => 200 in 7ms User=anonymous TraceId=0HNQHMJUTSSO0:0000001B
+[10:24:29 INF] HTTP GET /api/live/events => 200 in 5ms User=anonymous TraceId=0HNQHMJUTSSO6:00000006
+[10:24:29 INF] HTTP GET /api/live/events => 200 in 3ms User=anonymous TraceId=0HNQHMJUTSSNV:0000001B
+[10:24:29 INF] HTTP GET /api/Categories => 200 in 2ms User=anonymous TraceId=0HNQHMJUTSSNT:0000001E
+[10:24:29 INF] HTTP GET /api/home => 200 in 19ms User=anonymous TraceId=0HNQHMJUTSSO1:0000001B
+[10:24:29 INF] HTTP GET /api/products => 200 in 9ms User=anonymous TraceId=0HNQHMJUTSSNS:0000001C
+[10:24:29 INF] HTTP GET /hubs/live => 101 in 6ms User=anonymous TraceId=0HNQHMJUTSSO8:00000001
+[10:24:29 INF] HTTP GET /api/products => 200 in 3ms User=anonymous TraceId=0HNQHMJUTSSO1:0000001C
+[10:24:29 INF] HTTP GET /api/products => 200 in 4ms User=anonymous TraceId=0HNQHMJUTSSNS:0000001D
+[10:24:29 INF] HTTP GET /api/products/9 => 200 in 3ms User=anonymous TraceId=0HNQHMJUTSSO0:0000001C
+[10:24:29 INF] HTTP GET /api/products/27 => 200 in 3ms User=anonymous TraceId=0HNQHMJUTSSNV:0000001C
+[10:24:29 INF] HTTP GET /api/products/7 => 200 in 5ms User=anonymous TraceId=0HNQHMJUTSSO6:00000007
+[10:24:29 INF] HTTP GET /api/products => 200 in 5ms User=anonymous TraceId=0HNQHMJUTSSNT:0000001F
+[10:24:29 WRN] Handled exception 404. TraceId=0HNQHMJUTSSO0:0000001D GET /api/products/26
+BidNet.Services.ApiException: Khìng tçm th?y s?n ph?m.
+   at BidNet.Services.ProductService.GetAsync(Int32 id, CancellationToken ct) in D:\all_my_project\BidNet\Services\ProductService.cs:line 79
+   at BidNet.Controllers.ProductController.Get(Int32 id, CancellationToken ct) in D:\all_my_project\BidNet\Controllers\ProductController.cs:line 31
+   at lambda_method438(Closure, Object)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.AwaitableObjectResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Awaited|12_0(ControllerActionInvoker invoker, ValueTask`1 actionResultValueTask)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Microsoft.AspNetCore.Diagnostics.StatusCodePagesMiddleware.Invoke(HttpContext context)
+   at BidNet.Middleware.ExceptionHandlingMiddleware.InvokeAsync(HttpContext context) in D:\all_my_project\BidNet\Middleware\ExceptionHandlingMiddleware.cs:line 33
+[10:24:29 INF] HTTP OPTIONS /hubs/live/negotiate => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNT:00000020
+[10:24:29 INF] HTTP GET /api/products/5 => 200 in 4ms User=anonymous TraceId=0HNQHMJUTSSO1:0000001D
+[10:24:29 INF] HTTP GET /api/products/4 => 200 in 4ms User=anonymous TraceId=0HNQHMJUTSSNS:0000001E
+[10:24:29 INF] HTTP GET /api/products/6 => 200 in 5ms User=anonymous TraceId=0HNQHMJUTSSNV:0000001D
+[10:24:29 INF] HTTP GET /api/products => 200 in 3ms User=anonymous TraceId=0HNQHMJUTSSO6:00000008
+[10:24:29 INF] HTTP GET /api/products/26 => 404 in 5ms User=anonymous TraceId=0HNQHMJUTSSO0:0000001D
+[10:24:29 INF] HTTP GET /api/Categories => 200 in 1ms User=anonymous TraceId=0HNQHMJUTSSNS:0000001F
+[10:24:29 INF] HTTP GET /api/products => 200 in 5ms User=anonymous TraceId=0HNQHMJUTSSNT:00000021
+[10:24:29 INF] HTTP POST /hubs/live/negotiate => 200 in 0ms User=anonymous TraceId=0HNQHMJUTSSO2:00000009
+[10:24:29 INF] HTTP GET /api/live/events => 200 in 1ms User=anonymous TraceId=0HNQHMJUTSSO6:00000009
+[10:24:29 INF] HTTP GET /api/live/events => 200 in 2ms User=anonymous TraceId=0HNQHMJUTSSO0:0000001E
+[10:24:29 INF] HTTP GET /api/products => 200 in 2ms User=anonymous TraceId=0HNQHMJUTSSNV:0000001E
+[10:24:29 INF] HTTP GET /api/home => 200 in 9ms User=anonymous TraceId=0HNQHMJUTSSO1:0000001E
+[10:24:29 INF] HTTP GET /api/Categories => 200 in 1ms User=anonymous TraceId=0HNQHMJUTSSNT:00000022
+[10:24:29 INF] HTTP GET /api/products => 200 in 4ms User=anonymous TraceId=0HNQHMJUTSSNS:00000020
+[10:24:29 INF] HTTP GET /api/products => 200 in 6ms User=anonymous TraceId=0HNQHMJUTSSNS:00000021
+[10:24:29 INF] HTTP GET /api/live/events => 200 in 2ms User=anonymous TraceId=0HNQHMJUTSSNS:00000022
+[10:24:29 INF] HTTP GET /api/live/events => 200 in 2ms User=anonymous TraceId=0HNQHMJUTSSNT:00000023
+[10:24:32 INF] HTTP OPTIONS /api/auth/login => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNT:00000024
+[10:24:32 WRN] Handled exception 401. TraceId=0HNQHMJUTSSNT:00000025 POST /api/auth/login
+BidNet.Services.ApiException: Thìng tin dang nh?p khìng h?p l?.
+   at BidNet.Services.AuthService.LoginAsync(UserLoginDto request, CancellationToken ct) in D:\all_my_project\BidNet\Services\AuthService.cs:line 81
+   at BidNet.Controllers.AuthController.Login(UserLoginDto request, CancellationToken ct) in D:\all_my_project\BidNet\Controllers\AuthController.cs:line 27
+   at lambda_method68(Closure, Object)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.AwaitableObjectResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Awaited|12_0(ControllerActionInvoker invoker, ValueTask`1 actionResultValueTask)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Microsoft.AspNetCore.Diagnostics.StatusCodePagesMiddleware.Invoke(HttpContext context)
+   at BidNet.Middleware.ExceptionHandlingMiddleware.InvokeAsync(HttpContext context) in D:\all_my_project\BidNet\Middleware\ExceptionHandlingMiddleware.cs:line 33
+[10:24:32 INF] HTTP POST /api/auth/login => 401 in 14ms User=anonymous TraceId=0HNQHMJUTSSNT:00000025
+[10:24:46 INF] HTTP OPTIONS /api/support/ai/suggest => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNT:00000026
+[10:24:46 INF] HTTP POST /api/support/ai/suggest => 200 in 0ms User=anonymous TraceId=0HNQHMJUTSSNT:00000027
+[10:24:53 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNF:00000022
+[10:24:53 INF] HTTP OPTIONS /api/live/events => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSN7:00000027
+[10:24:53 INF] HTTP GET /api/live/events => 200 in 51ms User=anonymous TraceId=0HNQHMJUTSSN7:00000028
+[10:24:53 INF] HTTP GET /api/live/events => 200 in 51ms User=anonymous TraceId=0HNQHMJUTSSNF:00000023
+[10:24:55 INF] HTTP OPTIONS /api/Categories => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNT:00000028
+[10:24:55 INF] HTTP OPTIONS /api/products => 204 in 0ms User=anonymous TraceId=0HNQHMJUTSSNS:00000023
+[10:24:55 INF] HTTP GET /api/Categories => 200 in 18ms User=anonymous TraceId=0HNQHMJUTSSNT:00000029
+[10:24:55 INF] HTTP GET /api/products => 200 in 158ms User=anonymous TraceId=0HNQHMJUTSSNS:00000024
+[10:24:58 INF] HTTP GET /hubs/live => 101 in 29328ms User=anonymous TraceId=0HNQHMJUTSSO9:00000001
+[10:25:00 INF] HTTP GET /hubs/live => 101 in 490869ms User=admin TraceId=0HNQHMJUTSSNC:00000001

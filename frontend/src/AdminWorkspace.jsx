@@ -406,6 +406,14 @@ function Auctions({ notify }) {
 }
 
 export default function AdminWorkspace({ route, ...props }) {
+  const [navCollapsed, setNavCollapsed] = useState(() => {
+    try { return localStorage.getItem("Auctora.adminNavCollapsed") === "true"; }
+    catch { return false; }
+  });
+  useEffect(() => {
+    try { localStorage.setItem("Auctora.adminNavCollapsed", String(navCollapsed)); }
+    catch { /* The menu still works when local storage is unavailable. */ }
+  }, [navCollapsed]);
   const path = route.split("?")[0];
   const orderMatch = path.match(/^\/admin\/orders\/(\d+)$/);
   const orderId = orderMatch ? Number(orderMatch[1]) : null;
@@ -435,21 +443,32 @@ export default function AdminWorkspace({ route, ...props }) {
   };
   const View = views[path];
   return (
-    <div className="admin-shell">
+    <div className={`admin-shell admin-workspace ${navCollapsed ? "nav-collapsed" : ""}`}>
       <aside className="admin-nav">
-        <span className="sidebar-caption">Không gian quản trị</span>
-        <nav aria-label="Quản trị">
+        <div className="admin-nav-heading">
+          <span className="sidebar-caption">Quản trị Auctora</span>
+          <button className="admin-nav-toggle" type="button"
+            aria-label={navCollapsed ? "Mở rộng menu quản trị" : "Thu gọn menu quản trị"}
+            title={navCollapsed ? "Mở rộng menu" : "Thu gọn menu"}
+            aria-expanded={!navCollapsed} aria-controls="admin-workspace-menu"
+            onClick={() => setNavCollapsed(value => !value)}>
+            <span aria-hidden="true">{navCollapsed ? "›" : "‹"}</span>
+          </button>
+        </div>
+        <nav id="admin-workspace-menu" aria-label="Quản trị">
           {menu.map(([path, label], index) => (
             <a
               key={path}
               href={"#" + path}
+              title={label}
+              aria-label={label}
               aria-current={selectedPath === path ? "page" : undefined}
             >
-              <span className="nav-marker" aria-hidden="true">{["◫", "◎", "◇", "▦", "▤", "◉", "▧", "⌘", "◉", "⌘", "◎"][index]}</span>{label}
+              <span className="nav-marker" aria-hidden="true">{["◫", "◎", "◇", "▦", "▤", "◉", "▧", "⌘", "◉", "⌘", "◎"][index]}</span><span className="admin-nav-label">{label}</span>
             </a>
           ))}
         </nav>
-        <div className="sidebar-foot"><span className="role-label Admin">Admin</span><p>Giám sát phiên, thành viên và giao dịch.</p><a href="#/guides/quy-tac-dau-gia">Quy tắc đấu giá ↗</a></div>
+        <div className="sidebar-foot"><span className="role-label Admin">Admin</span><a href="#/guides/quy-tac-dau-gia" aria-label="Hướng dẫn quản trị" title="Hướng dẫn quản trị"><span className="nav-marker" aria-hidden="true">?</span><span className="admin-nav-label">Hướng dẫn</span></a></div>
       </aside>
       <section className="admin-body">
         <Result result={identity}>{account => {

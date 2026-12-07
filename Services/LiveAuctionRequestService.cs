@@ -21,6 +21,12 @@ public class LiveAuctionRequestService(AppDbContext db, CurrentUser currentUser,
     public async Task<List<LiveAuctionEligibleProductDto>> EligibleProductsAsync(CancellationToken ct)
     {
         var seller = await currentUser.RequireMemberAsync(ct);
+        return await EligibleProductsForSellerAsync(seller, ct);
+    }
+
+    // Internal shared query: callers must resolve and authorize the seller first.
+    internal async Task<List<LiveAuctionEligibleProductDto>> EligibleProductsForSellerAsync(User seller, CancellationToken ct)
+    {
         var now = DateTime.UtcNow;
         var suggestedIncrement = config.GetValue<decimal>("Auction:MinBidIncrement");
         if (suggestedIncrement < 1 || suggestedIncrement != decimal.Truncate(suggestedIncrement))

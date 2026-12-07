@@ -71,7 +71,23 @@ public class SupportController(
         return NoContent();
     }
 
-    /// <summary>AI trả lời câu hỏi theo ngữ cảnh trang/sản phẩm/đơn hàng qua Gemini API (fallback nội bộ nếu chưa cấu hình key).</summary>
+    /// <summary>Soạn gợi ý cho nhân viên từ danh tính người gửi và dữ liệu yêu cầu đã xác minh.</summary>
+    [HttpPost("{id:int}/ai-draft")]
+    [Authorize(Roles = "Admin")]
+    [EnableRateLimiting("support")]
+    public async Task<IActionResult> Draft(int id, CancellationToken ct)
+    {
+        await currentUser.RequireAdminAsync(ct);
+        if (gemini == null)
+        {
+            var ticket = await support.GetAsync(id, 1, ct);
+            return Ok(SupportAiEngine.Respond(new AiSuggestDto(ticket.PageContext, null,
+                ticket.Messages.LastOrDefault(m => !m.IsAdmin)?.Body ?? ticket.Subject)));
+        }
+        return Ok(await gemini.SuggestTicketReplyAsync(id, ct));
+    }
+
+    /// <summary>Trợ lý trực tiếp cho người dùng đang mở hộp chat.</summary>
     [HttpPost("ai/suggest")]
     [EnableRateLimiting("support")]
     [AllowAnonymous]

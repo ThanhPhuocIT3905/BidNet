@@ -25,9 +25,10 @@ import {
 import { useFavorites } from "./widgets.jsx";
 import "./ui.css";
 import "./market.css";
+import "./admin-layout.css";
 import ThemeToggle from "./ThemeToggle.jsx";
 import MarketplaceHome from "./MarketplaceHome.jsx";
-import { ConfirmProvider } from "./UI.jsx";
+import { ConfirmProvider, Modal } from "./UI.jsx";
 import Avatar from "./Avatar.jsx";
 import { AuthModal } from "./AuthModal.jsx";
 import { LiveEventsPage, LiveEventPage, LiveRoomPage, SellerLiveRequests } from "./Live.jsx";
@@ -46,6 +47,12 @@ const parseAuthRoute = (hash) => {
     base: returnTo?.startsWith("/") && !returnTo.startsWith("//") ? returnTo : null,
   };
 };
+function parseProductDialog(value) {
+  const [path] = value.split("?");
+  if (path === "/product/new") return { id: null };
+  const match = path.match(/^\/product\/(\d+)\/edit$/);
+  return match ? { id: Number(match[1]) } : null;
+}
 const mainNav = [
   ["/", "Trang chủ"],
   ["/auctions", "Đấu giá"],
@@ -59,8 +66,11 @@ const mainNav = [
 
 function App() {
   const [boot] = useState(() => parseAuthRoute(location.hash));
+  const [productBoot] = useState(() => parseProductDialog(location.hash.slice(1)));
+  const [productDialog, setProductDialog] = useState(productBoot);
+  const [productBusy, setProductBusy] = useState(false);
   const [route, setRoute] = useState(
-    boot?.base || (boot ? "/" : location.hash.slice(1) || "/"),
+    productBoot ? "/my-products" : boot?.base || (boot ? "/" : location.hash.slice(1) || "/"),
   );
   const [authTab, setAuthTab] = useState(boot?.tab || null);
   const [session, setLogin] = useState(getSession);
@@ -78,6 +88,21 @@ function App() {
   const [path] = route.split("?");
   const routeRef = useRef(route);
   routeRef.current = route;
+  const openProductDialog = (request) => {
+    if (getSession()?.user?.role === "Admin") {
+      setToast("Chức năng đăng bán dành cho tài khoản thành viên.");
+      return;
+    }
+    setProductBusy(false);
+    setProductDialog(request);
+    setCatOpen(false);
+    if (!getSession()) setAuthTab("login");
+  };
+  useEffect(() => {
+    if (!productBoot) return;
+    history.replaceState(null, "", "#/my-products");
+    openProductDialog(productBoot);
+  }, []);
   // Phòng live mở trong cửa sổ riêng nên ẩn header/footer của website chính.
   const immersive = path.startsWith("/live-room/");
   useEffect(() => {
@@ -114,6 +139,12 @@ function App() {
   }, []);
   useEffect(() => {
     const onHash = () => {
+      const productRequest = parseProductDialog(location.hash.slice(1));
+      if (productRequest) {
+        history.replaceState(null, "", "#" + routeRef.current);
+        openProductDialog(productRequest);
+        return;
+      }
       const auth = parseAuthRoute(location.hash);
       if (auth) {
         setAuthTab(auth.tab);
@@ -123,6 +154,7 @@ function App() {
         setCatOpen(false);
         return;
       }
+      setProductDialog(null);
       setRoute(location.hash.slice(1) || "/");
       setCatOpen(false);
       scrollTo(0, 0);
@@ -217,6 +249,11 @@ function App() {
     return () => removeEventListener("Auctora:expired", expired);
   }, []);
   const go = (next) => {
+    const productRequest = parseProductDialog(next);
+    if (productRequest) {
+      openProductDialog(productRequest);
+      return;
+    }
     // Không điều hướng sang trang đăng nhập: mở modal ngay trên trang hiện tại.
     const auth = parseAuthRoute(`#${next}`);
     if (auth) {
@@ -228,6 +265,7 @@ function App() {
       setCatOpen(false);
       return;
     }
+    setProductDialog(null);
     location.hash = next;
     setRoute(next);
     setCatOpen(false);
@@ -284,14 +322,6 @@ function App() {
     page = <section className="empty"><h1>Chức năng dành cho thành viên</h1><p>Admin quản lý hệ thống, không tham gia đăng bán hoặc đặt giá.</p><a className="btn" href="#/admin">Về quản trị</a></section>;
   else if (path === "/my-products") page = <MyProducts {...common} />;
   else if (path === "/my-live-requests") page = <SellerLiveRequests {...common} route={route} />;
-  else if (path === "/product/new" || /^\/product\/\d+\/edit$/.test(path))
-    page = (
-      <ProductForm
-        key={route}
-        id={path === "/product/new" ? null : Number(path.split("/")[2])}
-        {...common}
-      />
-    );
    else if (path === "/support" || /^\/support\/\d+$/.test(path)) page = !user ? <Gate openAuth={setAuthTab} /> : path === "/support" ? <SupportWorkspace {...common} /> : <TicketDetail key={route} id={Number(path.split("/")[2])} {...common} />;
    else if (path === "/orders") page = <Orders {...common} />;
   else if (/^\/order\/\d+$/.test(path))
@@ -521,6 +551,9 @@ function App() {
           </div>
           <div>
             <strong>Hỗ trợ</strong>
+            <a href="#/my-live-requests">Yêu cầu đấu giá trực tiếp</a>
+            <a href="#/product/new">Đăng bán sản phẩm</a>
+            <a href="#/live-auctions">Lịch & sự kiện đấu giá</a>
             <a href="#/guides">Hướng dẫn & quy trình</a>
             <a href="#/policies">Quy định & chính sách</a>
             <a href="#/guides/quy-tac-dau-gia">Quy tắc đấu giá</a>
@@ -540,6 +573,27 @@ function App() {
         </div>
       </footer>}
 
+      {productDialog && user && !admin && !authTab && (
+        <Modal
+          title={productDialog.id ? "Chỉnh sửa phiên đấu giá" : "Đăng sản phẩm mới"}
+          className="product-form-dialog"
+          busy={productBusy}
+          onClose={() => setProductDialog(null)}
+        >
+          <ProductForm
+            key={productDialog.id || "new"}
+            id={productDialog.id}
+            {...common}
+            modal
+            onClose={() => setProductDialog(null)}
+            onBusyChange={setProductBusy}
+            onSaved={() => {
+              setProductDialog(null);
+              window.dispatchEvent(new Event("Auctora:products-changed"));
+            }}
+          />
+        </Modal>
+      )}
       {authTab && (
         <AuthModal
           tab={authTab}
