@@ -39,12 +39,16 @@ public class AuctionClosingService(
         // Mỗi lượt chỉ lấy tối đa 50 phiên đến giờ mở để không giữ DB quá lâu.
         // Lượt quét sau sẽ xử lý phần còn lại nếu số phiên lớn hơn 50.
         var pendingIds = await db.Products.AsNoTracking()
-            .Where(p => p.Status == ProductStatus.Scheduled && p.StartTime <= now)
+            .Where(p => p.AuctionType == ProductAuctionType.Timed &&
+                p.Status == ProductStatus.Scheduled && p.StartTime <= now &&
+                !db.LiveLots.Any(l => l.ProductId == p.Id && l.Status != LiveLotStatus.Unsold &&
+                    l.Status != LiveLotStatus.Skipped && l.Status != LiveLotStatus.Withdrawn))
             .OrderBy(p => p.StartTime).Select(p => p.Id).Take(50).ToListAsync(ct);
         foreach (var id in pendingIds)
         {
             var product = await db.Products.FindAsync([id], ct);
-            if (product is null || product.Status != ProductStatus.Scheduled) continue;
+            if (product is null || product.AuctionType != ProductAuctionType.Timed ||
+                product.Status != ProductStatus.Scheduled) continue;
             product.Status = ProductStatus.Active;
             product.UpdatedAt = now;
             try { await db.SaveChangesAsync(ct); }
@@ -56,12 +60,16 @@ public class AuctionClosingService(
 
         // Chỉ đóng phiên Active đã qua EndTime, không đụng phiên đã hủy.
         var expiredIds = await db.Products.AsNoTracking()
-            .Where(p => p.Status == ProductStatus.Active && p.EndTime <= now)
+            .Where(p => p.AuctionType == ProductAuctionType.Timed &&
+                p.Status == ProductStatus.Active && p.EndTime <= now &&
+                !db.LiveLots.Any(l => l.ProductId == p.Id && l.Status != LiveLotStatus.Unsold &&
+                    l.Status != LiveLotStatus.Skipped && l.Status != LiveLotStatus.Withdrawn))
             .OrderBy(p => p.EndTime).Select(p => p.Id).Take(50).ToListAsync(ct);
         foreach (var id in expiredIds)
         {
             var product = await db.Products.FindAsync([id], ct);
-            if (product is null || product.Status != ProductStatus.Active) continue;
+            if (product is null || product.AuctionType != ProductAuctionType.Timed ||
+                product.Status != ProductStatus.Active) continue;
             var winningBid = await db.Bids.AsNoTracking().Where(b => b.ProductId == id)
                 // Giá cao nhất thắng. Nếu bằng giá, bid sớm hơn thắng; Id phá hòa
                 // khi BidTime cũng trùng. Không có bid thì WinnerId để null.
@@ -71,45 +79,67 @@ public class AuctionClosingService(
             product.Status = ProductStatus.Completed;
             product.UpdatedAt = now;
 
-            if (winningBid is not null && !await db.Orders.AnyAsync(o => o.ProductId == id, ct))
+            // Nếu có người thắng cuộc, tự động tạo Đơn hàng (Order) và Thông báo (Notification)
+            if (winningBid != null)
             {
-                db.Orders.Add(new Order
+                var orderExists = await db.Orders.AnyAsync(o => o.ProductId == id, ct);
+                if (!orderExists)
                 {
-                    ProductId = product.Id,
-                    BuyerId = winningBid.UserId,
-                    SellerId = product.SellerId,
-                    FinalPrice = winningBid.Amount,
-                    Status = OrderStatus.Pending,
-                    CreatedAt = now
-                });
-                db.Notifications.Add(new Notification
-                {
-                    UserId = winningBid.UserId,
-                    Title = "Chúc mừng bạn đã thắng đấu giá!",
-                    Message = $"Bạn đã chiến thắng phiên đấu giá sản phẩm '{product.Name}' với mức giá {winningBid.Amount:N0} VNĐ. Vui lòng cập nhật địa chỉ nhận hàng.",
-                    IsRead = false,
-                    CreatedAt = now
-                });
-                db.Notifications.Add(new Notification
-                {
-                    UserId = product.SellerId,
-                    Title = "Phiên đấu giá thành công",
-                    Message = $"Sản phẩm '{product.Name}' của bạn đã kết thúc thành công với giá {winningBid.Amount:N0} VNĐ. Đơn hàng mới đã được khởi tạo.",
-                    IsRead = false,
-                    CreatedAt = now
-                });
+                    var order = new Order
+                    {
+                        ProductId = id,
+                        BuyerId = winningBid.UserId,
+                        SellerId = product.SellerId,
+                        FinalPrice = winningBid.Amount,
+                        ProductNameSnapshot = product.Name,
+                        Status = OrderStatus.Pending,
+                        CreatedAt = now
+                    };
+                    order.Events.Add(new OrderEvent { Action = "Created", ToStatus = OrderStatus.Pending,
+                        Note = "Tạo đơn từ kết quả đấu giá.", CreatedAt = now });
+                    db.Orders.Add(order);
+
+                    // Thông báo người thắng cuộc
+                    db.Notifications.Add(new Notification
+                    {
+                        UserId = winningBid.UserId,
+                        Order = order,
+                        ProductId = id,
+                        Title = "Chúc mừng bạn đã thắng đấu giá!",
+                        Message = $"Bạn đã chiến thắng phiên đấu giá sản phẩm '{product.Name}' với mức giá {winningBid.Amount:N0} VNĐ. Vui lòng cập nhật địa chỉ nhận hàng.",
+                        CreatedAt = now
+                    });
+
+                    // Thông báo người bán
+                    db.Notifications.Add(new Notification
+                    {
+                        UserId = product.SellerId,
+                        Order = order,
+                        ProductId = id,
+                        Title = "Phiên đấu giá thành công",
+                        Message = $"Sản phẩm '{product.Name}' của bạn đã kết thúc thành công với giá {winningBid.Amount:N0} VNĐ. Đơn hàng mới đã được khởi tạo.",
+                        CreatedAt = now
+                    });
+                }
             }
 
             try { await db.SaveChangesAsync(ct); }
             catch (DbUpdateConcurrencyException)
             {
-                // Phiên đã được request/worker khác thay đổi; bỏ toàn bộ thay đổi chưa lưu
-                // và để lượt quét sau đọc lại trạng thái mới.
-                db.ChangeTracker.Clear();
+                // Phiên đã được request/worker khác thay đổi; bỏ kết quả tính trên
+                // dữ liệu cũ và để lượt quét sau đọc lại trạng thái mới.
+                // Gỡ cả Order/Notification vừa Add khỏi change tracker; nếu không,
+                // chúng sẽ bị lưu nhầm ở vòng lặp sản phẩm kế tiếp.
+                foreach (var entry in db.ChangeTracker.Entries()
+                             .Where(e => e.State is EntityState.Added or EntityState.Modified).ToList())
+                {
+                    entry.State = EntityState.Detached;
+                }
+                db.Entry(product).State = EntityState.Detached;
                 continue;
             }
-            // Dọn tracker để DbContext không giữ bản đã xử lý sang vòng lặp kế.
-            db.ChangeTracker.Clear();
+            // Tách entity để DbContext không giữ bản đã xử lý sang vòng lặp kế.
+            db.Entry(product).State = EntityState.Detached;
             try
             {
                 // Thông báo cho người đang xem sau khi kết quả đã được lưu vào DB.

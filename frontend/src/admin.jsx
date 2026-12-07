@@ -1,124 +1,108 @@
 import React, { useEffect, useState } from "react";
 import { api, json } from "./api";
-
-function useRemote(fn, deps = []) {
-  const [data, setData] = useState(null);
-  const [error, setError] = useState("");
-  const reload = async () => {
-    try {
-      setData(await fn());
-      setError("");
-    } catch (e) {
-      setError(e.message);
-    }
-  };
-  useEffect(() => {
-    reload();
-  }, deps);
-  return { data, error, reload };
-}
+import useRemote from "./useRemote";
+import { Modal, PageHeader, EmptyState, LoadingState, ErrorState, useConfirm } from "./UI.jsx";
 
 const Notice = ({ error }) =>
-  error ? <div className="notice error">{error}</div> : null;
-
+  error && <div className="notice error">{error}</div>;
 export function AdminCategories({ notify }) {
-  const list = useRemote(() => api("/api/categories"), []);
-  const [current, setCurrent] = useState(null);
-  const [error, setError] = useState("");
-
+  const confirm = useConfirm();
+  const [editing, setEditing] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const list = useRemote(() => api("/api/Categories"), []);
+  const [current, setCurrent] = useState(null),
+    [error, setError] = useState("");
   const edit = async (id) => {
+    setBusy(true);
     try {
-      setCurrent(await api(`/api/categories/${id}`));
+      setCurrent(await api(`/api/Categories/${id}`));
       setError("");
+      setEditing(true);
     } catch (e) {
       setError(e.message);
+    } finally {
+      setBusy(false);
     }
   };
-
   const save = async (e) => {
     e.preventDefault();
+    if (busy) return;
+    setBusy(true);
     const form = e.currentTarget;
     const v = Object.fromEntries(new FormData(form).entries());
     try {
       await json(
         current ? "PUT" : "POST",
-        current ? `/api/categories/${current.id}` : "/api/categories",
+        current ? `/api/Categories/${current.id}` : "/api/Categories",
         { name: v.name, description: v.description || null },
       );
       setCurrent(null);
+      setEditing(false);
       form.reset();
       list.reload();
       notify("Đã lưu danh mục.");
       setError("");
     } catch (x) {
       setError(x.message);
+    } finally {
+      setBusy(false);
     }
   };
-
   const remove = async (id) => {
     if (
-      !confirm(
-        "Xóa danh mục này? Các sản phẩm thuộc danh mục sẽ được gỡ khỏi danh mục này.",
-      )
+      !await confirm({ title: "Xóa danh mục", message: "Danh mục chưa có sản phẩm sẽ được xóa khỏi danh sách. Thao tác này không thể hoàn tác.", action: "Xóa danh mục", danger: true })
     )
       return;
+    setBusy(true);
     try {
-      await api(`/api/categories/${id}`, { method: "DELETE" });
+      await api(`/api/Categories/${id}`, { method: "DELETE" });
       if (current?.id === id) setCurrent(null);
       setError("");
       list.reload();
       notify("Đã xóa danh mục.");
     } catch (e) {
       setError(e.message);
+    } finally {
+      setBusy(false);
     }
   };
-
   return (
     <>
-      <div className="section-head">
-        <div>
-          <div className="eyebrow">Quản trị</div>
-          <h1>Danh mục sản phẩm</h1>
-        </div>
-      </div>
-      <div className="split">
-        <div className="admin-table-card table-wrap">
-          <Notice error={list.error} />
-          {!list.error && !list.data && (
-            <p className="loading" role="status">
-              Đang tải danh mục…
-            </p>
-          )}
-          {list.data?.length === 0 && (
-            <p className="empty" style={{ border: 0 }}>
-              Chưa có danh mục nào.
-            </p>
-          )}
-          <table className="table">
+      <PageHeader eyebrow="Tổ chức dữ liệu" title="Danh mục sản phẩm" description="Quản lý nhóm sản phẩm và mô tả. Danh mục đã có sản phẩm được giữ lại để bảo toàn dữ liệu."><button className="btn dark" disabled={busy} onClick={() => { setCurrent(null); setError(""); setEditing(true); }}>+ Thêm danh mục</button></PageHeader>
+      {!editing && <Notice error={error} />}
+      <div>
+        <div className="panel table-wrap">
+          {list.error && <ErrorState message={list.error} onRetry={list.reload} />}
+          {!list.error && !list.data && <LoadingState label="Đang tải danh mục…" />}
+          {list.data?.length === 0 && <EmptyState title="Chưa có danh mục" description="Thêm danh mục đầu tiên để tổ chức sản phẩm trên sàn." />}
+          {!!list.data?.length && <table className="table">
             <thead>
               <tr>
-                <th>Tên danh mục</th>
+                <th>Tên</th>
                 <th>Mô tả</th>
-                <th>Số SP</th>
-                <th>Thao tác</th>
+                <th>Sản phẩm</th>
+                <th></th>
               </tr>
             </thead>
             <tbody>
               {list.data?.map((c) => (
                 <tr key={c.id}>
-                  <td><strong>{c.name}</strong></td>
-                  <td className="muted">{c.description || "—"}</td>
-                  <td className="mono">{c.productCount}</td>
+                  <td>{c.name}</td>
+                  <td>{c.description || "—"}</td>
+                  <td>{c.productCount}</td>
                   <td>
                     <div className="actions">
                       <button
-                        className="btn secondary sm"
+                        className="btn secondary"
+                        disabled={busy}
                         onClick={() => edit(c.id)}
                       >
                         Sửa
                       </button>
                       <button
-                        className="btn danger sm"
+                        className="btn danger"
+                        disabled={busy || c.productCount > 0}
+                        title={c.productCount > 0 ? "Danh mục đang có sản phẩm" : "Xóa danh mục"}
                         onClick={() => remove(c.id)}
                       >
                         Xóa
@@ -128,19 +112,20 @@ export function AdminCategories({ notify }) {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table>}
         </div>
-        <div className="panel" style={{ marginTop: 0 }}>
-          <h2>{current ? `Sửa danh mục #${current.id}` : "Thêm danh mục mới"}</h2>
+        {editing && <Modal title={current ? `Sửa danh mục #${current.id}` : "Thêm danh mục"} busy={busy} onClose={() => { setEditing(false); setError(""); }}>
           <form key={current?.id || "new"} onSubmit={save}>
             <div className="field">
-              <label htmlFor="catName">Tên danh mục</label>
+              <label htmlFor="catName">Tên</label>
               <input
                 id="catName"
                 name="name"
                 defaultValue={current?.name || ""}
                 maxLength={100}
                 required
+                autoFocus
+                disabled={busy}
               />
             </div>
             <div className="field">
@@ -150,104 +135,70 @@ export function AdminCategories({ notify }) {
                 name="description"
                 defaultValue={current?.description || ""}
                 maxLength={500}
+                disabled={busy}
               />
             </div>
             <Notice error={error} />
-            <div className="actions">
-              <button className="btn dark">Lưu danh mục</button>
-              {current && (
+            <div className="dialog-actions">
+              <button className="btn dark" disabled={busy}>{busy ? "Đang lưu…" : "Lưu danh mục"}</button>
+              {(
                 <button
                   type="button"
                   className="btn secondary"
-                  onClick={() => setCurrent(null)}
+                  disabled={busy}
+                  onClick={() => setEditing(false)}
                 >
-                  Hủy sửa
+                  Quay lại
                 </button>
               )}
             </div>
           </form>
-        </div>
+        </Modal>}
       </div>
     </>
   );
 }
-
 export function Diagnostics() {
-  const [results, setResults] = useState([]);
-
-  const endpoints = [
-    ["Danh mục", "/api/categories"],
-    ["Phiên đấu giá", "/api/products?pageSize=1"],
-    ["Tài khoản (Admin)", "/api/admin/users?pageSize=1"],
-    ["Đơn hàng (Admin)", "/api/orders?pageSize=1"],
-    ["Thông báo chưa đọc", "/api/notifications/unread-count"],
-  ];
-
-  const run = async (label, path) => {
-    const start = performance.now();
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState(null),
+    [error, setError] = useState("");
+  const run = async (path) => {
+    if (busy) return;
+    setBusy(true);
     try {
       await api(path);
-      const ms = Math.round(performance.now() - start);
-      setResults((prev) => [
-        { label, path, ok: true, detail: `HTTP 200 OK · ${ms} ms`, time: new Date().toLocaleTimeString("vi-VN") },
-        ...prev.slice(0, 9),
-      ]);
+      setResult(`${path}: phản hồi thành công`);
+      setError("");
     } catch (e) {
-      setResults((prev) => [
-        {
-          label,
-          path,
-          ok: false,
-          detail: [e.status && "HTTP " + e.status, e.message]
-            .filter(Boolean)
-            .join(" · "),
-          time: new Date().toLocaleTimeString("vi-VN"),
-        },
-        ...prev.slice(0, 9),
-      ]);
+      setResult(path);
+      setError(
+        [e.status && "HTTP " + e.status, e.message].filter(Boolean).join(" · "),
+      );
+    } finally {
+      setBusy(false);
     }
   };
-
-  const runAll = async () => {
-    for (const [label, path] of endpoints) {
-      await run(label, path);
-    }
-  };
-
   return (
-    <div className="panel" style={{ marginTop: 0 }}>
-      <div className="meta-row" style={{ marginBottom: 14 }}>
-        <div>
-          <div className="eyebrow">Hệ thống</div>
-          <h1 style={{ margin: "4px 0 0" }}>Kiểm tra kết nối API</h1>
-        </div>
-        <button className="btn dark" onClick={runAll}>
-          Chạy kiểm tra tất cả
-        </button>
-      </div>
-      <div className="actions" style={{ marginBottom: 16 }}>
-        {endpoints.map(([label, path]) => (
+    <div><PageHeader eyebrow="Công cụ kỹ thuật" title="Kiểm tra phản hồi API" description="Đối chiếu cách hệ thống hiển thị lỗi trong môi trường Development." /><section className="workspace-section diagnostics-panel">
+      <p className="muted">
+        Các endpoint dưới đây cố ý tạo lỗi để kiểm tra định dạng phản hồi của
+        backend trong môi trường Development.
+      </p>
+      <div className="actions">
+        {["bad-request", "not-found", "unauthorized", "server"].map((x) => (
           <button
-            key={path}
-            className="btn secondary sm"
-            onClick={() => run(label, path)}
+            key={x}
+              className="btn secondary"
+              disabled={busy}
+            onClick={() => run(`/api/Errors/${x}`)}
           >
-            {label}
+            {x}
           </button>
         ))}
       </div>
-      {results.map((r, idx) => (
-        <div
-          key={idx}
-          className={`notice ${r.ok ? "success" : "error"} meta-row`}
-        >
-          <span>
-            <strong>{r.label}</strong> (<code className="mono">{r.path}</code>):{" "}
-            {r.detail}
-          </span>
-          <span className="small muted">{r.time}</span>
-        </div>
-      ))}
-    </div>
+      {result && <div className="notice">{result}</div>}
+      {busy && <LoadingState label="Đang kiểm tra phản hồi…" />}
+      <Notice error={error} />
+    </section></div>
   );
 }

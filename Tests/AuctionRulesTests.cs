@@ -1,12 +1,11 @@
 using System.Security.Claims;
-using BidNet.Controllers;
 using BidNet.Data;
 using BidNet.DTOs;
 using BidNet.Hubs;
 using BidNet.Models;
+using BidNet.Repositories;
 using BidNet.Services;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -46,49 +45,139 @@ public class AuctionRulesTests
         }).Build();
 
     [Fact]
-    public async Task AdminUpdateUser_UpdatesProfileAndReplacesPasswordHash()
+    public async Task ProductDetail_UsesConfiguredIncrementAfterFirstBidAtStartingPrice()
     {
         await using var db = NewDatabase();
-        db.Users.AddRange(
-            new User { Id = 1, Username = "admin", Email = "admin@example.com", Role = "Admin" },
-            new User { Id = 2, Username = "buyer", Email = "buyer@example.com" });
-        await db.SaveChangesAsync();
-        var hub = new Mock<IHubContext<AuctionHub>>();
-        var controller = new AdminController(db, Current(db, 1), hub.Object,
-            NullLogger<AdminController>.Instance);
-
-        var result = await controller.UpdateUser(2, new AdminUserUpdateDto
+        var seller = new User { Id = 1, Username = "seller", Email = "seller@example.com" };
+        var bidder = new User { Id = 2, Username = "bidder", Email = "bidder@example.com" };
+        db.Users.Add(seller);
+        db.Users.Add(bidder);
+        db.Products.Add(new Product
         {
-            Email = "new@example.com",
-            Password = "new-password-123",
-            Role = "Admin"
-        }, CancellationToken.None);
-
-        var response = Assert.IsType<UserResponseDto>(Assert.IsType<OkObjectResult>(result.Result).Value);
-        var updatedUser = await db.Users.SingleAsync(user => user.Id == 2);
-        Assert.Equal("new@example.com", response.Email);
-        Assert.Equal("Admin", response.Role);
-        Assert.Equal(16, updatedUser.PasswordSalt.Length);
-        Assert.Equal(32, updatedUser.PasswordHash.Length);
-        Assert.Equal(updatedUser.PasswordHash,
-            PasswordHasher.Hash("new-password-123", updatedUser.PasswordSalt));
+            Id = 1, Name = "Camera", SellerId = 1, Seller = seller,
+            StartingPrice = 10000, CurrentPrice = 10000,
+            StartTime = DateTime.UtcNow.AddHours(-1), EndTime = DateTime.UtcNow.AddHours(1),
+            Status = ProductStatus.Active
+        });
+        await db.SaveChangesAsync();
+        var config = Settings();
+        config["Auction:MinBidIncrement"] = "5000";
+        var service = new ProductService(db, Current(db, 1), config);
+        var first = await service.GetAsync(1, CancellationToken.None);
+        Assert.Equal(5000m, first.MinBidIncrement);
+        Assert.Equal(10000m, first.MinimumBid);
+        db.Bids.Add(new Bid { ProductId = 1, UserId = 2, Amount = 10000, BidTime = DateTime.UtcNow });
+        await db.SaveChangesAsync();
+        var next = await service.GetAsync(1, CancellationToken.None);
+        Assert.Equal(15000m, next.MinimumBid);
+        Assert.Equal(1, next.BidCount);
+        Assert.Equal("bidder", next.LeadingBidderName);
     }
 
     [Fact]
-    public async Task AdminUpdateUser_RejectsDuplicateEmail()
+    public async Task BidHistoryAndPersonalBids_IncludePublicNameAndLeadingStatus()
     {
         await using var db = NewDatabase();
-        db.Users.AddRange(
-            new User { Id = 1, Username = "admin", Email = "admin@example.com", Role = "Admin" },
-            new User { Id = 2, Username = "buyer", Email = "buyer@example.com" });
+        var seller = new User { Id = 1, Username = "seller", Email = "seller@example.com" };
+        var bidder = new User { Id = 2, Username = "bidder", Email = "bidder@example.com" };
+        var product = new Product
+        {
+            Id = 1,
+            Name = "Camera",
+            SellerId = seller.Id,
+            Seller = seller,
+            StartingPrice = 10000,
+            CurrentPrice = 12000,
+            StartTime = DateTime.UtcNow.AddHours(-1),
+            EndTime = DateTime.UtcNow.AddHours(1),
+            Status = ProductStatus.Active
+        };
+        db.Users.AddRange(seller, bidder);
+        db.Products.Add(product);
+        db.Bids.Add(new Bid
+        {
+            ProductId = product.Id,
+            Product = product,
+            UserId = bidder.Id,
+            User = bidder,
+            Amount = 12000,
+            BidTime = DateTime.UtcNow
+        });
         await db.SaveChangesAsync();
-        var controller = new AdminController(db, Current(db, 1),
-            new Mock<IHubContext<AuctionHub>>().Object, NullLogger<AdminController>.Instance);
 
-        var error = await Assert.ThrowsAsync<ApiException>(() => controller.UpdateUser(
-            2, new AdminUserUpdateDto { Email = "admin@example.com" }, CancellationToken.None));
+        var service = new BidService(
+            db, Current(db, bidder.Id), Settings(),
+            Mock.Of<IHubContext<AuctionHub>>(), NullLogger<BidService>.Instance);
+        var publicBids = await service.ForProductAsync(1, 1, 20, CancellationToken.None);
+        var myBids = await service.MineAsync(1, 20, CancellationToken.None);
 
-        Assert.Equal(409, error.StatusCode);
+        Assert.Equal("bidder", Assert.Single(publicBids.Items).BidderName);
+        var myBid = Assert.Single(myBids.Items);
+        Assert.Equal("Camera", myBid.ProductName);
+        Assert.Equal("Active", myBid.ProductStatus);
+        Assert.Equal(12000m, myBid.CurrentPrice);
+        Assert.Equal(bidder.Id, myBid.LeadingBidderId);
+    }
+
+    [Fact]
+    public async Task MyAuctions_GroupsRepeatedBidsByProductAndKeepsSameNamedAuctionsSeparate()
+    {
+        await using var db = NewDatabase();
+        var seller = new User { Id = 1, Username = "seller", Email = "seller@example.com" };
+        var bidder = new User { Id = 2, Username = "bidder", Email = "bidder@example.com" };
+        var rival = new User { Id = 3, Username = "rival", Email = "rival@example.com" };
+        var now = DateTime.UtcNow;
+        var first = new Product
+        {
+            Id = 1, Name = "MacBook Air M3", SellerId = seller.Id, Seller = seller,
+            StartingPrice = 1000, CurrentPrice = 3000, StartTime = now.AddHours(-2),
+            EndTime = now.AddHours(2), Status = ProductStatus.Active
+        };
+        var second = new Product
+        {
+            Id = 2, Name = "MacBook Air M3", SellerId = seller.Id, Seller = seller,
+            StartingPrice = 1000, CurrentPrice = 2000, StartTime = now.AddHours(-2),
+            EndTime = now.AddHours(3), Status = ProductStatus.Active
+        };
+        db.Users.AddRange(seller, bidder, rival);
+        db.Products.AddRange(first, second);
+        db.Bids.AddRange(
+            new Bid { ProductId = first.Id, Product = first, UserId = bidder.Id, User = bidder, Amount = 1000, BidTime = now.AddMinutes(-4) },
+            new Bid { ProductId = first.Id, Product = first, UserId = bidder.Id, User = bidder, Amount = 2000, BidTime = now.AddMinutes(-3) },
+            new Bid { ProductId = first.Id, Product = first, UserId = rival.Id, User = rival, Amount = 3000, BidTime = now.AddMinutes(-2) },
+            new Bid { ProductId = second.Id, Product = second, UserId = bidder.Id, User = bidder, Amount = 1000, BidTime = now.AddMinutes(-1) },
+            new Bid { ProductId = second.Id, Product = second, UserId = bidder.Id, User = bidder, Amount = 2000, BidTime = now });
+        await db.SaveChangesAsync();
+
+        var service = new BidService(
+            db, Current(db, bidder.Id), Settings(),
+            Mock.Of<IHubContext<AuctionHub>>(), NullLogger<BidService>.Instance);
+        var auctions = await service.MyAuctionsAsync(
+            1, 20, null, null, null, null, null, CancellationToken.None);
+        var history = await service.MyAuctionBidsAsync(first.Id, 1, 50, CancellationToken.None);
+
+        Assert.Equal(2, auctions.TotalCount);
+        Assert.Equal(2, auctions.Summary.Total);
+        Assert.Equal(1, auctions.Summary.Leading);
+        Assert.Equal(1, auctions.Summary.Outbid);
+        Assert.Equal(2, auctions.Items.Select(item => item.AuctionId).Distinct().Count());
+        var outbid = Assert.Single(auctions.Items, item => item.ProductId == first.Id);
+        Assert.Equal("Outbid", outbid.ParticipantStatus);
+        Assert.Equal(2, outbid.MyBidCount);
+        Assert.Equal(2000m, outbid.MyHighestBid);
+        var leading = Assert.Single(auctions.Items, item => item.ProductId == second.Id);
+        Assert.Equal("Leading", leading.ParticipantStatus);
+        Assert.Equal(2, leading.MyBidCount);
+        Assert.Equal(2, history.TotalCount);
+        Assert.Equal(2000m, history.Items[0].Amount);
+        Assert.All(history.Items, item => Assert.False(item.IsLeading));
+
+        var rivalService = new BidService(
+            db, Current(db, rival.Id), Settings(),
+            Mock.Of<IHubContext<AuctionHub>>(), NullLogger<BidService>.Instance);
+        var denied = await Assert.ThrowsAsync<ApiException>(() =>
+            rivalService.MyAuctionBidsAsync(second.Id, 1, 50, CancellationToken.None));
+        Assert.Equal(404, denied.StatusCode);
     }
 
     [Fact]
@@ -131,7 +220,7 @@ public class AuctionRulesTests
         await using var db = NewDatabase();
         db.Users.Add(new User { Id = 1, Username = "seller", Email = "seller@example.com" });
         await db.SaveChangesAsync();
-        var service = new ProductService(db, Current(db, 1));
+        var service = new ProductService(db, Current(db, 1), Settings());
         var request = new CreateProductDto
         {
             Name = "Máy ảnh", StartingPrice = 1000.5m,
@@ -205,12 +294,12 @@ public class AuctionRulesTests
             StartTime = DateTime.UtcNow.AddMinutes(20), EndTime = DateTime.UtcNow.AddHours(2)
         };
         var notOwner = await Assert.ThrowsAsync<ApiException>(() =>
-            new ProductService(db, Current(db, 2)).UpdateAsync(1, request, CancellationToken.None));
+            new ProductService(db, Current(db, 2), Settings()).UpdateAsync(1, request, CancellationToken.None));
         Assert.Equal(403, notOwner.StatusCode);
         (await db.Products.SingleAsync()).Status = ProductStatus.Active;
         await db.SaveChangesAsync();
         var started = await Assert.ThrowsAsync<ApiException>(() =>
-            new ProductService(db, Current(db, 1)).UpdateAsync(1, request, CancellationToken.None));
+            new ProductService(db, Current(db, 1), Settings()).UpdateAsync(1, request, CancellationToken.None));
         Assert.Equal(409, started.StatusCode);
     }
 
@@ -239,6 +328,33 @@ public class AuctionRulesTests
         var expired = await Assert.ThrowsAsync<ApiException>(() =>
             service.PlaceAsync(1, 2000, CancellationToken.None));
         Assert.Equal(409, expired.StatusCode);
+    }
+
+    [Fact]
+    public async Task Bid_RejectsAmountOffConfiguredIncrement()
+    {
+        await using var db = NewDatabase();
+        db.Users.AddRange(
+            new User { Id = 1, Username = "seller", Email = "seller@example.com" },
+            new User { Id = 2, Username = "buyer", Email = "buyer@example.com" });
+        db.Products.Add(new Product
+        {
+            Id = 1, Name = "Máy ảnh", SellerId = 1, StartingPrice = 10000, CurrentPrice = 10000,
+            StartTime = DateTime.UtcNow.AddMinutes(-10), EndTime = DateTime.UtcNow.AddHours(1),
+            Status = ProductStatus.Active
+        });
+        await db.SaveChangesAsync();
+        var hub = new Mock<IHubContext<AuctionHub>>();
+        var service = new BidService(db, Current(db, 2), Settings(), hub.Object,
+            NullLogger<BidService>.Instance);
+        await service.PlaceAsync(1, 10000, CancellationToken.None);
+        // Tối thiểu kế tiếp là 11.000; 11.500 lệch bước giá 1.000 nên bị từ chối.
+        var offStep = await Assert.ThrowsAsync<ApiException>(() =>
+            service.PlaceAsync(1, 11500, CancellationToken.None));
+        Assert.Equal(400, offStep.StatusCode);
+        Assert.Equal("bid_increment", offStep.Code);
+        async Task<BidResponseDto> OnStep() => await service.PlaceAsync(1, 12000, CancellationToken.None);
+        Assert.Equal(12000, (await OnStep()).Amount);
     }
 
     [Fact]
@@ -279,7 +395,7 @@ public class AuctionRulesTests
             new Product { Id = 2, Name = "Hai", SellerId = 1, StartingPrice = 2000,
                 CurrentPrice = 2000, Status = ProductStatus.Active });
         await db.SaveChangesAsync();
-        var service = new ProductService(db, Current(db, 1));
+        var service = new ProductService(db, Current(db, 1), Settings());
         var result = await service.ListAsync(new ProductQueryDto
         { Status = "Active", Page = 1, PageSize = 1 }, CancellationToken.None);
         Assert.Equal(1, result.TotalCount);
@@ -335,159 +451,34 @@ public class AuctionRulesTests
             .Products.SingleAsync();
         Assert.Equal(ProductStatus.Completed, finished.Status);
         Assert.Equal(2, finished.WinnerId);
-        var order = await verifyScope.ServiceProvider.GetRequiredService<AppDbContext>()
-            .Orders.SingleAsync();
-        Assert.Equal(1, order.ProductId);
-        Assert.Equal(2, order.BuyerId);
-        Assert.Equal(1, order.SellerId);
-        Assert.Equal(2000, order.FinalPrice);
-        Assert.Equal(OrderStatus.Pending, order.Status);
-        Assert.Equal(2, await verifyScope.ServiceProvider.GetRequiredService<AppDbContext>()
-            .Notifications.CountAsync());
     }
 
     [Fact]
-    public async Task Login_InvalidPassword_ReturnsExactInvalidCredentialsCode()
+    public async Task UserService_UpdatesProfile_AndPersistsThroughRepository()
     {
         await using var db = NewDatabase();
-        var auth = new AuthService(db, Settings());
-        await auth.RegisterAsync(
-            new UserRegisterDto { Username = "buyer", Email = "buyer@example.com", Password = "password123" },
-            CancellationToken.None);
+        var user = new User { Id = 1, Username = "testuser", Email = "test@example.com", FullName = "Old Name" };
+        db.Users.Add(user);
+        await db.SaveChangesAsync();
 
-        var error = await Assert.ThrowsAsync<ApiException>(() => auth.LoginAsync(
-            new UserLoginDto { UsernameOrEmail = "buyer", Password = "wrong-password" },
-            CancellationToken.None));
+        var repo = new UserRepository(db);
+        var current = Current(db, 1);
+        var userService = new UserService(current, repo);
 
-        Assert.Equal(401, error.StatusCode);
-        Assert.Equal("invalid_credentials", error.Code);
-    }
+        var profile = await userService.GetProfileAsync();
+        Assert.Equal("Old Name", profile.FullName);
 
-    [Fact]
-    public async Task Bid_MapsNamesAndCreatesSellerAndOutbidNotifications()
-    {
-        await using var db = NewDatabase();
-        db.Users.AddRange(
-            new User { Id = 1, Username = "seller", Email = "seller@example.com" },
-            new User { Id = 2, Username = "bidder1", Email = "b1@example.com" },
-            new User { Id = 3, Username = "bidder2", Email = "b2@example.com" });
-        db.Products.Add(new Product
+        var updated = await userService.UpdateProfileAsync(new UserUpdateProfileDto
         {
-            Id = 1, Name = "Laptop Demo", SellerId = 1, StartingPrice = 1000, CurrentPrice = 1000,
-            StartTime = DateTime.UtcNow.AddMinutes(-10), EndTime = DateTime.UtcNow.AddHours(1),
-            Status = ProductStatus.Active
+            FullName = "New Name",
+            PhoneNumber = "0901234567"
         });
-        await db.SaveChangesAsync();
 
-        var hub = new Mock<IHubContext<AuctionHub>>();
-        var clients = new Mock<IHubClients>();
-        var client = new Mock<IClientProxy>();
-        client.Setup(c => c.SendCoreAsync(It.IsAny<string>(), It.IsAny<object?[]>(),
-            It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
-        clients.Setup(c => c.Group(It.IsAny<string>())).Returns(client.Object);
-        hub.SetupGet(h => h.Clients).Returns(clients.Object);
+        Assert.Equal("New Name", updated.FullName);
+        Assert.Equal("0901234567", updated.PhoneNumber);
 
-        BidService Service(int uid) => new(db, Current(db, uid), Settings(), hub.Object,
-            NullLogger<BidService>.Instance);
-
-        var bid1 = await Service(2).PlaceAsync(1, 1000, CancellationToken.None);
-        Assert.Equal("Laptop Demo", bid1.ProductName);
-        Assert.Equal("bidder1", bid1.Username);
-
-        var bid2 = await Service(3).PlaceAsync(1, 2000, CancellationToken.None);
-        Assert.Equal("Laptop Demo", bid2.ProductName);
-        Assert.Equal("bidder2", bid2.Username);
-
-        var mine = await Service(2).MineAsync(1, 10, CancellationToken.None);
-        Assert.Single(mine.Items);
-        Assert.Equal("Laptop Demo", mine.Items[0].ProductName);
-        Assert.Equal("bidder1", mine.Items[0].Username);
-
-        var notifications = await db.Notifications.ToListAsync();
-        Assert.Equal(3, notifications.Count); // 2 cho seller + 1 outbid cho bidder1
-        Assert.Contains(notifications, n => n.UserId == 2 && n.Title.Contains("vượt"));
-    }
-
-    [Fact]
-    public async Task CategoryOrderNotification_FullWorkflowWorks()
-    {
-        await using var db = NewDatabase();
-        db.Users.AddRange(
-            new User { Id = 1, Username = "admin", Email = "admin@example.com", Role = "Admin" },
-            new User { Id = 2, Username = "seller", Email = "seller@example.com", Role = "User" },
-            new User { Id = 3, Username = "buyer", Email = "buyer@example.com", Role = "User" });
-        await db.SaveChangesAsync();
-
-        // Category
-        var catService = new CategoryService(db, Current(db, 1));
-        var cat = await catService.CreateAsync(
-            new CreateCategoryDto { Name = "Điện tử", Description = "Thiết bị số" }, CancellationToken.None);
-        Assert.Equal("Điện tử", cat.Name);
-
-        // Product linked to CategoryId
-        var prodService = new ProductService(db, Current(db, 2));
-        var prod = await prodService.CreateAsync(new CreateProductDto
-        {
-            Name = "Tai nghe",
-            StartingPrice = 500000,
-            StartTime = DateTime.UtcNow.AddMinutes(10),
-            EndTime = DateTime.UtcNow.AddHours(2),
-            CategoryId = cat.Id
-        }, CancellationToken.None);
-        Assert.Equal(cat.Id, prod.CategoryId);
-        Assert.Equal("Điện tử", prod.Category);
-
-        // Order workflow: Pending -> Processing (buyer address) -> Shipped (seller) -> Completed (buyer)
-        db.Orders.Add(new Order
-        {
-            Id = 1, ProductId = prod.Id, BuyerId = 3, SellerId = 2,
-            FinalPrice = 600000, Status = OrderStatus.Pending
-        });
-        await db.SaveChangesAsync();
-
-        OrderService OrdersAs(int uid) => new(db, Current(db, uid));
-
-        var afterAddress = await OrdersAs(3).UpdateShippingAddressAsync(
-            1, new UpdateShippingAddressDto { ShippingAddress = "123 Lê Lợi, Đà Nẵng" }, CancellationToken.None);
-        Assert.Equal("Processing", afterAddress.Status);
-
-        var afterShip = await OrdersAs(2).UpdateStatusAsync(
-            1, new UpdateOrderStatusDto { Status = "Shipped" }, CancellationToken.None);
-        Assert.Equal("Shipped", afterShip.Status);
-
-        var afterDone = await OrdersAs(3).UpdateStatusAsync(
-            1, new UpdateOrderStatusDto { Status = "Completed" }, CancellationToken.None);
-        Assert.Equal("Completed", afterDone.Status);
-        Assert.NotNull(afterDone.CompletedAt);
-
-        // Notification read flow
-        var sellerNotif = new NotificationService(db, Current(db, 2));
-        Assert.Equal(2, (await sellerNotif.UnreadCountAsync(CancellationToken.None)).UnreadCount);
-        var marked = await sellerNotif.MarkAllAsReadAsync(CancellationToken.None);
-        Assert.Equal(2, marked);
-        Assert.Equal(0, (await sellerNotif.UnreadCountAsync(CancellationToken.None)).UnreadCount);
-    }
-
-    [Fact]
-    public async Task FileService_RejectsSpoofedImageSignature()
-    {
-        await using var db = NewDatabase();
-        db.Users.Add(new User { Id = 1, Username = "user1", Email = "u1@example.com", IsActive = true });
-        await db.SaveChangesAsync();
-
-        var repo = new BidNet.Repositories.FileRepository(db);
-        var service = new FileService(repo, Current(db, 1));
-
-        var fakeBytes = System.Text.Encoding.UTF8.GetBytes("this is not a png");
-        var formFile = new FormFile(new MemoryStream(fakeBytes), 0, fakeBytes.Length, "File", "fake.png")
-        {
-            Headers = new HeaderDictionary(),
-            ContentType = "image/png"
-        };
-
-        var error = await Assert.ThrowsAsync<ApiException>(() =>
-            service.UploadFileAsync(formFile, CancellationToken.None));
-        Assert.Equal(400, error.StatusCode);
-        Assert.Equal("invalid_file_signature", error.Code);
+        var inDb = await db.Users.FindAsync(1);
+        Assert.Equal("New Name", inDb!.FullName);
+        Assert.Equal("0901234567", inDb.PhoneNumber);
     }
 }

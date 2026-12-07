@@ -10,21 +10,26 @@ public static class ProductMapper
     public static ProductResponseDto ToResponse(Product p) => new()
     {
         Id = p.Id,
+        Version = Convert.ToBase64String(p.RowVersion),
         Name = p.Name,
         Description = p.Description,
         StartingPrice = p.StartingPrice,
         CurrentPrice = p.CurrentPrice,
-        StartTime = DateTime.SpecifyKind(p.StartTime, DateTimeKind.Utc),
-        EndTime = DateTime.SpecifyKind(p.EndTime, DateTimeKind.Utc),
+        StartTime = p.StartTime,
+        EndTime = p.EndTime,
         Status = p.Status.ToString(),
+        AuctionType = p.AuctionType.ToString(),
         ImageUrl = p.ImageUrl,
-        Category = p.Category ?? p.CategoryEntity?.Name,
+        Category = p.Category,
         CategoryId = p.CategoryId,
+        BidCount = p.Bids?.Count ?? 0,
         SellerId = p.SellerId,
         SellerName = p.Seller.Username,
+        SellerAvatarUrl = p.Seller.AvatarUrl,
+        SellerJoinedAt = p.Seller.CreatedAt,
         WinnerId = p.WinnerId,
         WinnerName = p.Winner?.Username,
-        CreatedAt = DateTime.SpecifyKind(p.CreatedAt, DateTimeKind.Utc),
+        CreatedAt = p.CreatedAt,
         CancellationReason = p.CancellationReason
     };
 }

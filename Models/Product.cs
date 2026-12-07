@@ -34,6 +34,8 @@ namespace BidNet.Models
         [Required]
         public ProductStatus Status { get; set; } = ProductStatus.Scheduled;
 
+        public ProductAuctionType AuctionType { get; set; } = ProductAuctionType.Timed;
+
         [ForeignKey("Seller")]
         public int SellerId { get; set; }
         public virtual User Seller { get; set; } = null!;
@@ -48,9 +50,10 @@ namespace BidNet.Models
         [MaxLength(100)]
         public string? Category { get; set; }
 
-        [ForeignKey(nameof(CategoryEntity))]
+        // Khóa ngoại liên kết tới bảng Categories (chuẩn hóa danh mục)
         public int? CategoryId { get; set; }
-        public virtual Category? CategoryEntity { get; set; }
+        [ForeignKey("CategoryId")]
+        public virtual Category? CategoryRef { get; set; }
 
         [MaxLength(500)]
         public string? CancellationReason { get; set; }
@@ -64,8 +67,12 @@ namespace BidNet.Models
         public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 
         public virtual ICollection<Bid> Bids { get; set; } = new List<Bid>();
+
+        // Navigation: danh sách ảnh của sản phẩm 
         public virtual ICollection<ProductImage> Images { get; set; } = new List<ProductImage>();
-        public virtual ICollection<Order> Orders { get; set; } = new List<Order>();
+
+        // Navigation: đơn hàng sinh ra khi phiên này kết thúc có người thắng
+        public virtual Order? Order { get; set; }
     }
 
     public enum ProductStatus
@@ -75,6 +82,13 @@ namespace BidNet.Models
         Active = 0,
         Completed = 1,
         Cancelled = 2,
-        Scheduled = 3
+        Scheduled = 3,
+        Draft = 4
+    }
+
+    public enum ProductAuctionType
+    {
+        Timed = 0,
+        Live = 1
     }
 }

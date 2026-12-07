@@ -1,165 +1,191 @@
 using BidNet.Data;
 using BidNet.DTOs;
 using BidNet.Models;
-using Microsoft.AspNetCore.Http;
+using CloudinaryDotNet;
+using CloudinaryDotNet.Actions;
 using Microsoft.EntityFrameworkCore;
 
 namespace BidNet.Services;
 
-public interface IProductImageService
-{
-    Task<IReadOnlyList<ProductImageResponseDto>> ListForProductAsync(int productId, CancellationToken ct);
-    Task<ProductImageResponseDto> UploadForProductAsync(int productId, IFormFile file, CancellationToken ct);
-    Task<ProductImageResponseDto> AddUrlForProductAsync(int productId, AddProductImageUrlDto request, CancellationToken ct);
-    Task DeleteAsync(int productId, int imageId, CancellationToken ct);
-}
-
 public class ProductImageService(
-    AppDbContext db, CurrentUser currentUser, IFileService fileService) : IProductImageService
+    AppDbContext db,
+    CurrentUser currentUser,
+    Cloudinary cloudinary,
+    IHttpClientFactory httpClientFactory,
+    ILogger<ProductImageService> logger) : IProductImageService
 {
-    public async Task<IReadOnlyList<ProductImageResponseDto>> ListForProductAsync(int productId, CancellationToken ct)
+    // Chỉ chấp nhận các định dạng ảnh phổ biến; loại bỏ file giả mạo extension.
+    private static readonly HashSet<string> AllowedMimeTypes = new(StringComparer.OrdinalIgnoreCase)
     {
-        if (!await db.Products.AnyAsync(p => p.Id == productId, ct))
-            throw new ApiException(404, "product_not_found", "Không tìm thấy sản phẩm.");
+        "image/jpeg", "image/png", "image/webp", "image/gif"
+    };
 
-        return await db.ProductImages.AsNoTracking()
-            .Where(i => i.ProductId == productId)
-            .OrderByDescending(i => i.UploadedAt).ThenByDescending(i => i.Id)
-            .Select(i => new ProductImageResponseDto
+    // Giới hạn 5 MB để tránh ngốn băng thông upload.
+    private const long MaxFileSizeBytes = 5 * 1024 * 1024;
+
+    public async Task<ProductImageResponseDto> UploadAsync(int productId, IFormFile file, CancellationToken ct)
+    {
+        // Xác thực người dùng đang đăng nhập và còn hoạt động.
+        var user = await currentUser.RequireMemberAsync(ct);
+
+        // Kiểm tra sản phẩm tồn tại.
+        var product = await db.Products.FirstOrDefaultAsync(p => p.Id == productId, ct)
+            ?? throw new ApiException(404, "PRODUCT_NOT_FOUND", "Sản phẩm không tồn tại.");
+
+        // Chỉ chủ sản phẩm mới được tải ảnh lên.
+        if (product.SellerId != user.Id)
+            throw new ApiException(403, "FORBIDDEN", "Bạn không có quyền tải ảnh cho sản phẩm này.");
+
+        await RequireEditableAsync(product, ct);
+
+        // Kiểm tra MIME type hợp lệ.
+        if (!AllowedMimeTypes.Contains(file.ContentType))
+            throw new ApiException(400, "INVALID_FILE_TYPE", "Chỉ chấp nhận ảnh định dạng JPEG, PNG, WebP hoặc GIF.");
+
+        // Kiểm tra kích thước file.
+        if (file.Length > MaxFileSizeBytes)
+            throw new ApiException(400, "FILE_TOO_LARGE", "Kích thước ảnh không được vượt quá 5 MB.");
+
+        if (file.Length == 0)
+            throw new ApiException(400, "FILE_EMPTY", "File ảnh không được rỗng.");
+
+        // Upload lên Cloudinary; lưu ảnh vào folder "bidnet/products/{productId}".
+        ImageUploadResult uploadResult;
+        await using (var stream = file.OpenReadStream())
+        {
+            var uploadParams = new ImageUploadParams
             {
-                Id = i.Id,
-                ProductId = i.ProductId,
-                FileName = i.FileName,
-                ContentType = i.ContentType,
-                Length = i.Length,
-                Url = i.CloudinaryUrl,
-                PublicId = i.CloudinaryPublicId,
-                UploadedAt = i.UploadedAt
-            })
-            .ToListAsync(ct);
-    }
-
-    public async Task<ProductImageResponseDto> UploadForProductAsync(
-        int productId, IFormFile file, CancellationToken ct)
-    {
-        var user = await currentUser.RequireActiveAsync(ct);
-        var product = await RequireOwnerOrAdminAsync(productId, user, ct);
-
-        var uploaded = await fileService.UploadFileAsync(file, ct);
-        var url = $"/api/files/{uploaded.Id}";
-        var extension = Path.GetExtension(uploaded.FileName).ToLowerInvariant();
-        var contentType = extension switch
-        {
-            ".jpg" or ".jpeg" => "image/jpeg",
-            ".png" => "image/png",
-            ".webp" => "image/webp",
-            _ => "application/octet-stream"
-        };
-
-        var image = new ProductImage
-        {
-            ProductId = product.Id,
-            FileName = uploaded.FileName,
-            ContentType = contentType,
-            Length = uploaded.Size,
-            UploadedAt = uploaded.UploadedAt,
-            CloudinaryPublicId = $"local/files/{uploaded.Id}",
-            CloudinaryUrl = url
-        };
-        db.ProductImages.Add(image);
-
-        if (string.IsNullOrWhiteSpace(product.ImageUrl))
-        {
-            product.ImageUrl = url;
-            product.UpdatedAt = DateTime.UtcNow;
+                File = new FileDescription(file.FileName, stream),
+                Folder = $"bidnet/products/{productId}",
+                // Tự động tối ưu chất lượng và format khi phục vụ.
+                Transformation = new Transformation().Quality("auto").FetchFormat("auto")
+            };
+            uploadResult = await cloudinary.UploadAsync(uploadParams, ct);
         }
 
-        await db.SaveChangesAsync(ct);
-        return ToResponse(image);
-    }
-
-    public async Task<ProductImageResponseDto> AddUrlForProductAsync(
-        int productId, AddProductImageUrlDto request, CancellationToken ct)
-    {
-        var user = await currentUser.RequireActiveAsync(ct);
-        var product = await RequireOwnerOrAdminAsync(productId, user, ct);
-
-        var url = request.Url.Trim();
-        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) ||
-            (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
-            throw new ApiException(400, "invalid_image_url", "URL ảnh phải dùng HTTP hoặc HTTPS.");
-
-        var fileName = string.IsNullOrWhiteSpace(request.FileName)
-            ? Path.GetFileName(uri.AbsolutePath)
-            : request.FileName.Trim();
-        if (string.IsNullOrWhiteSpace(fileName))
-            fileName = $"product-{productId}-image";
+        // Cloudinary trả lỗi khi StatusCode không phải 2xx.
+        if (uploadResult.Error != null)
+            throw new ApiException(502, "CLOUDINARY_ERROR", $"Upload thất bại: {uploadResult.Error.Message}");
 
         var image = new ProductImage
         {
-            ProductId = product.Id,
-            FileName = fileName.Length > 255 ? fileName[..255] : fileName,
-            ContentType = "image/url",
-            Length = 0,
+            FileName = Path.GetFileName(file.FileName),
+            ContentType = file.ContentType,
+            Length = file.Length,
+            CloudinaryPublicId = uploadResult.PublicId,
+            CloudinaryUrl = uploadResult.SecureUrl.ToString(),
             UploadedAt = DateTime.UtcNow,
-            CloudinaryPublicId = request.PublicId?.Trim() ?? string.Empty,
-            CloudinaryUrl = url
+            ProductId = productId
         };
+
         db.ProductImages.Add(image);
 
-        if (string.IsNullOrWhiteSpace(product.ImageUrl))
+        // Cập nhật ImageUrl của sản phẩm để trỏ đến ảnh Cloudinary mới nhất.
+        product.ImageUrl = uploadResult.SecureUrl.ToString();
+        product.UpdatedAt = DateTime.UtcNow;
+
+        try
         {
-            product.ImageUrl = url;
-            product.UpdatedAt = DateTime.UtcNow;
+            // Upload có thể kéo dài qua giờ mở phiên.
+            await RequireEditableAsync(product, ct);
+            await db.SaveChangesAsync(ct);
+        }
+        catch
+        {
+            await CleanupAsync(image.CloudinaryPublicId);
+            throw;
         }
 
-        await db.SaveChangesAsync(ct);
-        return ToResponse(image);
+        return MapToResponse(image);
     }
 
-    public async Task DeleteAsync(int productId, int imageId, CancellationToken ct)
+    public async Task<FileDownloadDto> GetImageAsync(int imageId, CancellationToken ct)
     {
-        var user = await currentUser.RequireActiveAsync(ct);
-        var product = await RequireOwnerOrAdminAsync(productId, user, ct);
+        var image = await db.ProductImages.AsNoTracking()
+            .FirstOrDefaultAsync(pi => pi.Id == imageId, ct)
+            ?? throw new ApiException(404, "IMAGE_NOT_FOUND", "Ảnh không tồn tại.");
+
+        // Tải nội dung nhị phân từ Cloudinary CDN để trả về file stream
+        var client = httpClientFactory.CreateClient();
+        using var response = await client.GetAsync(image.CloudinaryUrl, ct);
+        response.EnsureSuccessStatusCode();
+        var bytes = await response.Content.ReadAsByteArrayAsync(ct);
+
+        return new FileDownloadDto
+        {
+            Content = bytes,
+            ContentType = response.Content.Headers.ContentType?.MediaType ?? image.ContentType,
+            FileName = image.FileName,
+            RedirectUrl = image.CloudinaryUrl
+        };
+    }
+
+    public async Task DeleteAsync(int imageId, CancellationToken ct)
+    {
+        var user = await currentUser.RequireMemberAsync(ct);
 
         var image = await db.ProductImages
-            .FirstOrDefaultAsync(i => i.Id == imageId && i.ProductId == productId, ct)
-            ?? throw new ApiException(404, "image_not_found", "Không tìm thấy ảnh sản phẩm.");
+            .Include(pi => pi.Product)
+            .FirstOrDefaultAsync(pi => pi.Id == imageId, ct)
+            ?? throw new ApiException(404, "IMAGE_NOT_FOUND", "Ảnh không tồn tại.");
 
+        // Chỉ chủ sản phẩm mới được xóa ảnh.
+        if (image.Product == null || image.Product.SellerId != user.Id)
+            throw new ApiException(403, "FORBIDDEN", "Bạn không có quyền xóa ảnh này.");
+
+        await RequireEditableAsync(image.Product, ct);
+        if (image.Product.ImageUrl == image.CloudinaryUrl)
+            image.Product.ImageUrl = await db.ProductImages
+                .Where(p => p.ProductId == image.ProductId && p.Id != image.Id)
+                .OrderBy(p => p.UploadedAt).Select(p => p.CloudinaryUrl).FirstOrDefaultAsync(ct);
+        image.Product.UpdatedAt = DateTime.UtcNow;
         db.ProductImages.Remove(image);
-        if (string.Equals(product.ImageUrl, image.CloudinaryUrl, StringComparison.OrdinalIgnoreCase))
-        {
-            var nextUrl = await db.ProductImages.AsNoTracking()
-                .Where(i => i.ProductId == productId && i.Id != imageId)
-                .OrderByDescending(i => i.UploadedAt)
-                .Select(i => i.CloudinaryUrl)
-                .FirstOrDefaultAsync(ct);
-            product.ImageUrl = nextUrl;
-            product.UpdatedAt = DateTime.UtcNow;
-        }
-
         await db.SaveChangesAsync(ct);
+        // Chỉ xóa file sau khi DB chấp nhận thay đổi; tranh chấp không làm mất ảnh.
+        await CleanupAsync(image.CloudinaryPublicId);
     }
 
-    private async Task<Product> RequireOwnerOrAdminAsync(int productId, User user, CancellationToken ct)
+    private async Task RequireEditableAsync(Product product, CancellationToken ct)
     {
-        var product = await db.Products.FirstOrDefaultAsync(p => p.Id == productId, ct)
-            ?? throw new ApiException(404, "product_not_found", "Không tìm thấy sản phẩm.");
-        var isAdmin = user.Role.Equals("Admin", StringComparison.OrdinalIgnoreCase);
-        if (product.SellerId != user.Id && !isAdmin)
-            throw new ApiException(403, "not_owner", "Chỉ người bán sản phẩm hoặc Admin mới được quản lý ảnh.");
-        return product;
+        if (product.AuctionType != ProductAuctionType.Timed ||
+            product.Status is not (ProductStatus.Scheduled or ProductStatus.Draft) ||
+            product.StartTime <= DateTime.UtcNow ||
+            await db.Bids.AnyAsync(b => b.ProductId == product.Id, ct))
+            throw new ApiException(409, "auction_started", "Chỉ được thay ảnh trước khi phiên bắt đầu và chưa có lượt giá.");
     }
 
-    private static ProductImageResponseDto ToResponse(ProductImage i) => new()
+    private async Task CleanupAsync(string publicId)
     {
-        Id = i.Id,
-        ProductId = i.ProductId,
-        FileName = i.FileName,
-        ContentType = i.ContentType,
-        Length = i.Length,
-        Url = i.CloudinaryUrl,
-        PublicId = i.CloudinaryPublicId,
-        UploadedAt = i.UploadedAt
+        try
+        {
+            var result = await cloudinary.DestroyAsync(new DeletionParams(publicId));
+            if (result.Error != null) logger.LogWarning("Cloudinary cleanup failed for {PublicId}: {Error}", publicId, result.Error.Message);
+        }
+        catch (Exception ex) { logger.LogWarning(ex, "Cloudinary cleanup failed for {PublicId}", publicId); }
+    }
+
+    public async Task<IEnumerable<ProductImageResponseDto>> GetByProductAsync(int productId, CancellationToken ct)
+    {
+        var exists = await db.Products.AnyAsync(p => p.Id == productId, ct);
+        if (!exists)
+            throw new ApiException(404, "PRODUCT_NOT_FOUND", "Sản phẩm không tồn tại.");
+
+        var images = await db.ProductImages.AsNoTracking()
+            .Where(pi => pi.ProductId == productId)
+            .OrderBy(pi => pi.UploadedAt)
+            .ToListAsync(ct);
+
+        return images.Select(MapToResponse);
+    }
+
+    private static ProductImageResponseDto MapToResponse(ProductImage image) => new()
+    {
+        Id = image.Id,
+        FileName = image.FileName,
+        ContentType = image.ContentType,
+        Size = image.Length,
+        // Trả trực tiếp URL Cloudinary CDN; client dùng URL này để hiển thị ảnh.
+        Url = image.CloudinaryUrl,
+        UploadedAt = image.UploadedAt
     };
 }

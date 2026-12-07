@@ -22,6 +22,48 @@ namespace BidNet.Data.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("BidNet.Models.AdminAuditLog", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<int>("ActorId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("EntityId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("EntityType")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorId");
+
+                    b.HasIndex("CreatedAt", "Id");
+
+                    b.HasIndex("EntityType", "EntityId", "CreatedAt");
+
+                    b.ToTable("AdminAuditLogs");
+                });
+
             modelBuilder.Entity("BidNet.Models.Bid", b =>
                 {
                     b.Property<int>("Id")
@@ -48,7 +90,10 @@ namespace BidNet.Data.Migrations
 
                     b.HasIndex("ProductId", "BidTime");
 
-                    b.ToTable("Bids");
+                    b.ToTable("Bids", t =>
+                        {
+                            t.HasCheckConstraint("CK_Bids_Amount", "[Amount] > 0 AND [Amount] = FLOOR([Amount])");
+                        });
                 });
 
             modelBuilder.Entity("BidNet.Models.Category", b =>
@@ -73,7 +118,456 @@ namespace BidNet.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Name")
+                        .IsUnique();
+
                     b.ToTable("Categories");
+                });
+
+            modelBuilder.Entity("BidNet.Models.LiveAuctionRequest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("AcceptedTermsVersion")
+                        .HasColumnType("int");
+
+                    b.Property<string>("AdminNote")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("PreferredEventId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("ProposedBidIncrement")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("ProposedReservePrice")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("ProposedStartingPrice")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("RejectReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("RequestCode")
+                        .IsRequired()
+                        .HasMaxLength(48)
+                        .HasColumnType("nvarchar(48)");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ReviewedById")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int?>("ScheduledEventId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("SellerConfirmedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("SellerId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SellerNote")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int>("Source")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TermsVersion")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PreferredEventId");
+
+                    b.HasIndex("ProductId")
+                        .IsUnique()
+                        .HasFilter("[Status] IN (0, 1, 2, 3, 4, 7, 8)");
+
+                    b.HasIndex("RequestCode")
+                        .IsUnique();
+
+                    b.HasIndex("ReviewedById");
+
+                    b.HasIndex("ScheduledEventId");
+
+                    b.HasIndex("SellerId");
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("LiveAuctionRequests");
+                });
+
+            modelBuilder.Entity("BidNet.Models.LiveBid", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("BidTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("LotId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("LotId", "Amount", "BidTime");
+
+                    b.ToTable("LiveBids");
+                });
+
+            modelBuilder.Entity("BidNet.Models.LiveEvent", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("AllowLateLotAddition")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("AutoCloseLots")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("AutoCompleteEvent")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("AutoExtensionEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("AutoOpenFirstLot")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("AutoOpenNextLot")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("AutoStartEvent")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("BannerUrl")
+                        .HasMaxLength(2048)
+                        .HasColumnType("nvarchar(2048)");
+
+                    b.Property<decimal>("BuyerPremiumRate")
+                        .HasColumnType("decimal(5,4)");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CreatedById")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CurrentLotId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DefaultLotDurationSeconds")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<DateTime?>("EndedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ExtensionSeconds")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ExtensionTriggerSeconds")
+                        .HasColumnType("int");
+
+                    b.Property<int>("InterLotDelaySeconds")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MaxExtensions")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("NextLotOpenAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("OperationMode")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("PausedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("RegistrationOpen")
+                        .HasColumnType("bit");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTime?>("ScheduledEndAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ScheduledStartAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("StartedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("Status", "ScheduledStartAt");
+
+                    b.ToTable("LiveEvents", t =>
+                        {
+                            t.HasCheckConstraint("CK_LiveEvents_DurationSeconds", "[DefaultLotDurationSeconds] BETWEEN 60 AND 604800");
+
+                            t.HasCheckConstraint("CK_LiveEvents_InterLotDelaySeconds", "[InterLotDelaySeconds] BETWEEN 0 AND 3600");
+                        });
+                });
+
+            modelBuilder.Entity("BidNet.Models.LiveLot", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("AddedById")
+                        .HasColumnType("int");
+
+                    b.Property<int>("BidCount")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("BidIncrement")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("CallingStage")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CloseMethod")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ClosedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ClosedById")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("CurrentEndAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("CurrentPrice")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<int?>("DurationSeconds")
+                        .HasColumnType("int");
+
+                    b.Property<int>("EventId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ExtensionCount")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("HammerPrice")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("ImageUrl")
+                        .HasMaxLength(2048)
+                        .HasColumnType("nvarchar(2048)");
+
+                    b.Property<DateTime?>("LastWarningAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("LeadingBidderId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("LiveAuctionRequestId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("LotNumber")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("OpenedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("OperationModeOverride")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("OriginalEndAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RemainingSecondsOnPause")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("ReservePrice")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("SellerId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SequenceNumber")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("StartingPrice")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int?>("WinnerId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("WithdrawReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AddedById");
+
+                    b.HasIndex("ClosedById");
+
+                    b.HasIndex("LeadingBidderId");
+
+                    b.HasIndex("LiveAuctionRequestId")
+                        .IsUnique()
+                        .HasFilter("[Status] IN (0, 1, 2, 3) AND [LiveAuctionRequestId] IS NOT NULL");
+
+                    b.HasIndex("ProductId")
+                        .IsUnique()
+                        .HasFilter("[Status] IN (0, 1, 2, 3)");
+
+                    b.HasIndex("SellerId");
+
+                    b.HasIndex("WinnerId");
+
+                    b.HasIndex("EventId", "SequenceNumber")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "CurrentEndAt");
+
+                    b.HasIndex("Status", "EventId");
+
+                    b.ToTable("LiveLots", t =>
+                        {
+                            t.HasCheckConstraint("CK_LiveLots_DurationSeconds", "[DurationSeconds] IS NULL OR [DurationSeconds] BETWEEN 60 AND 604800");
+
+                            t.HasCheckConstraint("CK_LiveLots_Status", "[Status] IN (0,1,2,3,4,5,6,7)");
+                        });
+                });
+
+            modelBuilder.Entity("BidNet.Models.LiveRegistration", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("EventId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("EventId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("LiveRegistrations", t =>
+                        {
+                            t.HasCheckConstraint("CK_LiveRegistrations_Status", "[Status] IN (0,1,2,3,4)");
+                        });
                 });
 
             modelBuilder.Entity("BidNet.Models.Notification", b =>
@@ -95,6 +589,15 @@ namespace BidNet.Data.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
+                    b.Property<int?>("OrderId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ProductId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TicketId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -105,7 +608,13 @@ namespace BidNet.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId", "IsRead", "CreatedAt");
+                    b.HasIndex("OrderId");
+
+                    b.HasIndex("ProductId");
+
+                    b.HasIndex("TicketId");
+
+                    b.HasIndex("UserId", "IsRead");
 
                     b.ToTable("Notifications");
                 });
@@ -121,6 +630,10 @@ namespace BidNet.Data.Migrations
                     b.Property<int>("BuyerId")
                         .HasColumnType("int");
 
+                    b.Property<string>("CancellationReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<DateTime?>("CompletedAt")
                         .HasColumnType("datetime2");
 
@@ -130,8 +643,40 @@ namespace BidNet.Data.Migrations
                     b.Property<decimal>("FinalPrice")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<DateTime?>("PaidAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PaymentMethod")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<int>("PaymentStatus")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PaymentTransactionId")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
                     b.Property<int>("ProductId")
                         .HasColumnType("int");
+
+                    b.Property<string>("ProductNameSnapshot")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("RecipientName")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("RecipientPhone")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
 
                     b.Property<int>("SellerId")
                         .HasColumnType("int");
@@ -147,11 +692,70 @@ namespace BidNet.Data.Migrations
 
                     b.HasIndex("BuyerId");
 
-                    b.HasIndex("ProductId");
+                    b.HasIndex("PaymentTransactionId")
+                        .IsUnique()
+                        .HasFilter("[PaymentTransactionId] IS NOT NULL");
+
+                    b.HasIndex("ProductId")
+                        .IsUnique();
 
                     b.HasIndex("SellerId");
 
-                    b.ToTable("Orders");
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("Orders", t =>
+                        {
+                            t.HasCheckConstraint("CK_Orders_Parties", "[BuyerId] <> [SellerId]");
+
+                            t.HasCheckConstraint("CK_Orders_PaymentMethod", "[PaymentMethod] IS NULL OR [PaymentMethod] IN ('BANK_TRANSFER_DEMO','MOMO_DEMO')");
+
+                            t.HasCheckConstraint("CK_Orders_PaymentStatus", "[PaymentStatus] IN (0,1)");
+
+                            t.HasCheckConstraint("CK_Orders_Price", "[FinalPrice] > 0 AND [FinalPrice] = FLOOR([FinalPrice])");
+
+                            t.HasCheckConstraint("CK_Orders_Status", "[Status] IN (0,1,2,3)");
+                        });
+                });
+
+            modelBuilder.Entity("BidNet.Models.OrderEvent", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<int?>("ActorId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("FromStatus")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ToStatus")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorId");
+
+                    b.HasIndex("OrderId", "CreatedAt", "Id");
+
+                    b.ToTable("OrderEvents");
                 });
 
             modelBuilder.Entity("BidNet.Models.Product", b =>
@@ -161,6 +765,9 @@ namespace BidNet.Data.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AuctionType")
+                        .HasColumnType("int");
 
                     b.Property<string>("CancellationReason")
                         .HasMaxLength(500)
@@ -228,7 +835,16 @@ namespace BidNet.Data.Migrations
 
                     b.HasIndex("Status", "StartTime", "EndTime");
 
-                    b.ToTable("Products");
+                    b.ToTable("Products", t =>
+                        {
+                            t.HasCheckConstraint("CK_Products_AuctionType", "[AuctionType] IN (0,1)");
+
+                            t.HasCheckConstraint("CK_Products_Prices", "[StartingPrice] >= 1000 AND [CurrentPrice] >= [StartingPrice] AND [StartingPrice] = FLOOR([StartingPrice]) AND [CurrentPrice] = FLOOR([CurrentPrice])");
+
+                            t.HasCheckConstraint("CK_Products_Status", "[Status] IN (0,1,2,3,4)");
+
+                            t.HasCheckConstraint("CK_Products_Time", "[EndTime] > [StartTime]");
+                        });
                 });
 
             modelBuilder.Entity("BidNet.Models.ProductImage", b =>
@@ -241,17 +857,13 @@ namespace BidNet.Data.Migrations
 
                     b.Property<string>("CloudinaryPublicId")
                         .IsRequired()
-                        .ValueGeneratedOnAdd()
                         .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)")
-                        .HasDefaultValue("");
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<string>("CloudinaryUrl")
                         .IsRequired()
-                        .ValueGeneratedOnAdd()
                         .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)")
-                        .HasDefaultValue("");
+                        .HasColumnType("nvarchar(1000)");
 
                     b.Property<string>("ContentType")
                         .IsRequired()
@@ -279,7 +891,7 @@ namespace BidNet.Data.Migrations
                     b.ToTable("ProductImages");
                 });
 
-            modelBuilder.Entity("BidNet.Models.StoredFile", b =>
+            modelBuilder.Entity("BidNet.Models.SupportMessage", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -287,27 +899,84 @@ namespace BidNet.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<byte[]>("Content")
+                    b.Property<int>("AuthorId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Body")
                         .IsRequired()
-                        .HasColumnType("varbinary(max)");
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
 
-                    b.Property<string>("ContentType")
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("TicketId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuthorId");
+
+                    b.HasIndex("TicketId", "CreatedAt", "Id");
+
+                    b.ToTable("SupportMessages");
+                });
+
+            modelBuilder.Entity("BidNet.Models.SupportTicket", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("OrderId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PageContext")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int?>("ProductId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RequesterId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
 
-                    b.Property<string>("FileName")
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Subject")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
 
-                    b.Property<long>("Length")
-                        .HasColumnType("bigint");
-
-                    b.Property<DateTime>("UploadedAt")
+                    b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
 
-                    b.ToTable("StoredFiles");
+                    b.HasIndex("OrderId");
+
+                    b.HasIndex("ProductId");
+
+                    b.HasIndex("RequesterId", "UpdatedAt");
+
+                    b.HasIndex("Status", "UpdatedAt");
+
+                    b.ToTable("SupportTickets", t =>
+                        {
+                            t.HasCheckConstraint("CK_SupportTickets_Status", "[Status] IN (0,1,2)");
+                        });
                 });
 
             modelBuilder.Entity("BidNet.Models.User", b =>
@@ -318,11 +987,26 @@ namespace BidNet.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("AvatarPublicId")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("AvatarUrl")
+                        .HasMaxLength(2048)
+                        .HasColumnType("nvarchar(2048)");
+
                     b.Property<decimal>("Balance")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<string>("ContactAddress")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<DateOnly?>("DateOfBirth")
+                        .HasColumnType("date");
 
                     b.Property<string>("Email")
                         .IsRequired()
@@ -332,6 +1016,10 @@ namespace BidNet.Data.Migrations
                     b.Property<string>("FullName")
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Gender")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
@@ -369,7 +1057,23 @@ namespace BidNet.Data.Migrations
                     b.HasIndex("Username")
                         .IsUnique();
 
-                    b.ToTable("Users");
+                    b.ToTable("Users", t =>
+                        {
+                            t.HasCheckConstraint("CK_Users_Gender", "[Gender] IS NULL OR [Gender] IN ('Male','Female','Other','PreferNotToSay')");
+
+                            t.HasCheckConstraint("CK_Users_Role", "[Role] IN ('User','Admin')");
+                        });
+                });
+
+            modelBuilder.Entity("BidNet.Models.AdminAuditLog", b =>
+                {
+                    b.HasOne("BidNet.Models.User", "Actor")
+                        .WithMany()
+                        .HasForeignKey("ActorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Actor");
                 });
 
             modelBuilder.Entity("BidNet.Models.Bid", b =>
@@ -391,13 +1095,183 @@ namespace BidNet.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("BidNet.Models.LiveAuctionRequest", b =>
+                {
+                    b.HasOne("BidNet.Models.LiveEvent", "PreferredEvent")
+                        .WithMany()
+                        .HasForeignKey("PreferredEventId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BidNet.Models.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BidNet.Models.User", "ReviewedBy")
+                        .WithMany()
+                        .HasForeignKey("ReviewedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BidNet.Models.LiveEvent", "ScheduledEvent")
+                        .WithMany()
+                        .HasForeignKey("ScheduledEventId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BidNet.Models.User", "Seller")
+                        .WithMany()
+                        .HasForeignKey("SellerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("PreferredEvent");
+
+                    b.Navigation("Product");
+
+                    b.Navigation("ReviewedBy");
+
+                    b.Navigation("ScheduledEvent");
+
+                    b.Navigation("Seller");
+                });
+
+            modelBuilder.Entity("BidNet.Models.LiveBid", b =>
+                {
+                    b.HasOne("BidNet.Models.LiveLot", "Lot")
+                        .WithMany("Bids")
+                        .HasForeignKey("LotId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BidNet.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Lot");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("BidNet.Models.LiveEvent", b =>
+                {
+                    b.HasOne("BidNet.Models.User", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CreatedBy");
+                });
+
+            modelBuilder.Entity("BidNet.Models.LiveLot", b =>
+                {
+                    b.HasOne("BidNet.Models.User", "AddedBy")
+                        .WithMany()
+                        .HasForeignKey("AddedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BidNet.Models.User", "ClosedBy")
+                        .WithMany()
+                        .HasForeignKey("ClosedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BidNet.Models.LiveEvent", "Event")
+                        .WithMany("Lots")
+                        .HasForeignKey("EventId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BidNet.Models.User", "LeadingBidder")
+                        .WithMany()
+                        .HasForeignKey("LeadingBidderId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BidNet.Models.LiveAuctionRequest", "LiveAuctionRequest")
+                        .WithMany("Lots")
+                        .HasForeignKey("LiveAuctionRequestId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BidNet.Models.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BidNet.Models.User", "Seller")
+                        .WithMany()
+                        .HasForeignKey("SellerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BidNet.Models.User", "Winner")
+                        .WithMany()
+                        .HasForeignKey("WinnerId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("AddedBy");
+
+                    b.Navigation("ClosedBy");
+
+                    b.Navigation("Event");
+
+                    b.Navigation("LeadingBidder");
+
+                    b.Navigation("LiveAuctionRequest");
+
+                    b.Navigation("Product");
+
+                    b.Navigation("Seller");
+
+                    b.Navigation("Winner");
+                });
+
+            modelBuilder.Entity("BidNet.Models.LiveRegistration", b =>
+                {
+                    b.HasOne("BidNet.Models.LiveEvent", "Event")
+                        .WithMany("Registrations")
+                        .HasForeignKey("EventId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BidNet.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Event");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("BidNet.Models.Notification", b =>
                 {
+                    b.HasOne("BidNet.Models.Order", "Order")
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BidNet.Models.Product", null)
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BidNet.Models.SupportTicket", "Ticket")
+                        .WithMany()
+                        .HasForeignKey("TicketId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("BidNet.Models.User", "User")
                         .WithMany("Notifications")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Order");
+
+                    b.Navigation("Ticket");
 
                     b.Navigation("User");
                 });
@@ -405,19 +1279,19 @@ namespace BidNet.Data.Migrations
             modelBuilder.Entity("BidNet.Models.Order", b =>
                 {
                     b.HasOne("BidNet.Models.User", "Buyer")
-                        .WithMany("BuyerOrders")
+                        .WithMany("BoughtOrders")
                         .HasForeignKey("BuyerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("BidNet.Models.Product", "Product")
-                        .WithMany("Orders")
-                        .HasForeignKey("ProductId")
+                        .WithOne("Order")
+                        .HasForeignKey("BidNet.Models.Order", "ProductId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("BidNet.Models.User", "Seller")
-                        .WithMany("SellerOrders")
+                        .WithMany("SoldOrders")
                         .HasForeignKey("SellerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -429,9 +1303,27 @@ namespace BidNet.Data.Migrations
                     b.Navigation("Seller");
                 });
 
+            modelBuilder.Entity("BidNet.Models.OrderEvent", b =>
+                {
+                    b.HasOne("BidNet.Models.User", "Actor")
+                        .WithMany()
+                        .HasForeignKey("ActorId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BidNet.Models.Order", "Order")
+                        .WithMany("Events")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Actor");
+
+                    b.Navigation("Order");
+                });
+
             modelBuilder.Entity("BidNet.Models.Product", b =>
                 {
-                    b.HasOne("BidNet.Models.Category", "CategoryEntity")
+                    b.HasOne("BidNet.Models.Category", "CategoryRef")
                         .WithMany("Products")
                         .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.SetNull);
@@ -447,7 +1339,7 @@ namespace BidNet.Data.Migrations
                         .HasForeignKey("WinnerId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.Navigation("CategoryEntity");
+                    b.Navigation("CategoryRef");
 
                     b.Navigation("Seller");
 
@@ -464,9 +1356,75 @@ namespace BidNet.Data.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("BidNet.Models.SupportMessage", b =>
+                {
+                    b.HasOne("BidNet.Models.User", "Author")
+                        .WithMany()
+                        .HasForeignKey("AuthorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BidNet.Models.SupportTicket", "Ticket")
+                        .WithMany("Messages")
+                        .HasForeignKey("TicketId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Author");
+
+                    b.Navigation("Ticket");
+                });
+
+            modelBuilder.Entity("BidNet.Models.SupportTicket", b =>
+                {
+                    b.HasOne("BidNet.Models.Order", "Order")
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BidNet.Models.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BidNet.Models.User", "Requester")
+                        .WithMany()
+                        .HasForeignKey("RequesterId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Order");
+
+                    b.Navigation("Product");
+
+                    b.Navigation("Requester");
+                });
+
             modelBuilder.Entity("BidNet.Models.Category", b =>
                 {
                     b.Navigation("Products");
+                });
+
+            modelBuilder.Entity("BidNet.Models.LiveAuctionRequest", b =>
+                {
+                    b.Navigation("Lots");
+                });
+
+            modelBuilder.Entity("BidNet.Models.LiveEvent", b =>
+                {
+                    b.Navigation("Lots");
+
+                    b.Navigation("Registrations");
+                });
+
+            modelBuilder.Entity("BidNet.Models.LiveLot", b =>
+                {
+                    b.Navigation("Bids");
+                });
+
+            modelBuilder.Entity("BidNet.Models.Order", b =>
+                {
+                    b.Navigation("Events");
                 });
 
             modelBuilder.Entity("BidNet.Models.Product", b =>
@@ -475,20 +1433,25 @@ namespace BidNet.Data.Migrations
 
                     b.Navigation("Images");
 
-                    b.Navigation("Orders");
+                    b.Navigation("Order");
+                });
+
+            modelBuilder.Entity("BidNet.Models.SupportTicket", b =>
+                {
+                    b.Navigation("Messages");
                 });
 
             modelBuilder.Entity("BidNet.Models.User", b =>
                 {
                     b.Navigation("Bids");
 
-                    b.Navigation("BuyerOrders");
+                    b.Navigation("BoughtOrders");
 
                     b.Navigation("ListedProducts");
 
                     b.Navigation("Notifications");
 
-                    b.Navigation("SellerOrders");
+                    b.Navigation("SoldOrders");
 
                     b.Navigation("WonProducts");
                 });
