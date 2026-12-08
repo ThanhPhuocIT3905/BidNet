@@ -530,7 +530,7 @@ function App() {
       </div>}
 
       <main id="main-content" tabIndex={-1} className={`wrap ${adminArea ? "workspace-wrap" : ""}`}>
-        <div key={path} className="page-stage">
+        <div key={path} className={path === "/auctions" || path === "/products" ? "classic-auctions" : "page-stage"}>
           {page}
         </div>
       </main>

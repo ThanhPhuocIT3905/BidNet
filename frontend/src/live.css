@@ -1,11 +1,11 @@
 /* BidNet Live – sự kiện, phòng đấu giá và console điều hành */
 .live-page {display:block}
-.live-hero {display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,.8fr);gap:32px;padding:36px;margin-bottom:24px;border-radius:14px;background:linear-gradient(120deg,var(--green),var(--green-dark));color:#f2f7f3}
+.live-hero {display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,.8fr);gap:32px;padding:36px;margin-bottom:24px;border-radius:14px;background:linear-gradient(120deg,#12564a,#093a33);color:#f2f7f3}
 .live-hero h1 {font-size:clamp(26px,3vw,38px);margin:8px 0 12px;color:#fff}
 .live-hero p {max-width:620px;color:#d7e6dd}
 .live-hero .eyebrow {color:#bfe3cf}
 .live-hero .btn.secondary {background:#ffffff1a;color:#fff;border-color:#ffffff66}
-.live-hero .btn.dark {background:#fff;color:var(--green)}
+.live-hero .btn.dark {background:#fff;color:#0d4d42}
 .live-hero-note {padding:20px;border:1px solid #ffffff33;border-radius:10px;background:#00000014;align-self:start}
 .live-hero-note strong {display:block;margin-bottom:10px;color:#fff}
 .live-hero-note ul {margin:0;padding-left:18px;color:#d7e6dd;font-size:14px;display:grid;gap:6px}
@@ -13,17 +13,17 @@
 .live-search input {min-width:180px}
 .live-event-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px}
 .live-event-card {display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden;box-shadow:0 6px 20px #0f261b0f}
-.live-cover {position:relative;display:flex;align-items:flex-end;justify-content:space-between;min-height:150px;padding:14px;background:linear-gradient(135deg,var(--green-dark),var(--green));background-size:cover;background-position:center}
+.live-cover {position:relative;display:flex;align-items:flex-end;justify-content:space-between;min-height:150px;padding:14px;background:linear-gradient(135deg,#093a33,#12564a);background-size:cover;background-position:center}
 .live-cover.has-image {text-shadow:0 1px 4px #0009}
 .live-cover.has-image::after {content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0003,#000a);pointer-events:none}
 .live-cover .live-status,.live-cover .live-code {position:relative;z-index:1}
-.live-status {display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:99px;background:#ffffff26;color:#fff;font-size:11px;font-weight:700;letter-spacing:.02em}
+.live-status {display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:99px;background:#354b44;color:#fff;font-size:11px;font-weight:700;letter-spacing:.02em}
 .live-status.Live {background:#c11f34}
 .live-status.Live::before {content:"";width:6px;height:6px;border-radius:50%;background:#fff;animation:livePulse 1.4s infinite}
-.live-status.Published {background:#b47713}
+.live-status.Published {background:#855305}
 .live-status.Completed {background:#404d47}
-.live-status.Draft {background:#6b7772}
-.live-code {font-size:11px;color:#ffffffd9;letter-spacing:.08em}
+.live-status.Draft {background:#505f59}
+.live-code {font-size:12px;font-weight:600;color:#fff;background:#102e28;padding:4px 8px;border-radius:6px;letter-spacing:.04em}
 @keyframes livePulse {0%,100% {opacity:1}50% {opacity:.3}}
 .live-event-body {display:flex;flex-direction:column;gap:8px;padding:18px}
 .live-event-body h2 {font-size:19px;margin:0}
@@ -313,7 +313,7 @@ body.live-room-mode .wrap {max-width:none;margin:0;padding:0}
 .live-wizard-progress li>span {display:grid;place-items:center;width:25px;height:25px;flex-shrink:0;border:1px solid var(--line);border-radius:50%;font-size:11px;font-weight:700}
 .live-wizard-progress li small {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
 .live-wizard-progress li.active {color:var(--green);font-weight:700}
-.live-wizard-progress li.active>span,.live-wizard-progress li.complete>span {border-color:var(--green);background:var(--green);color:#fff}
+.live-wizard-progress li.active>span,.live-wizard-progress li.complete>span {border-color:var(--green);background:var(--green);color:var(--surface)}
 .live-wizard-body {flex:1;padding:24px;overflow:auto}
 .live-wizard-step {max-width:820px;margin:0 auto}
 .live-wizard-step h3 {margin:0 0 6px;font-size:21px}
@@ -339,7 +339,7 @@ body.live-room-mode .wrap {max-width:none;margin:0;padding:0}
 .live-selected-lot .field label {font-size:11px}
 .danger-text {color:var(--danger)!important}
 .live-assignee {display:flex;align-items:center;gap:12px;padding:16px;border:1px solid var(--line);border-radius:9px;background:var(--canvas)}
-.live-assignee-avatar {display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--green);color:#fff;font-weight:700}
+.live-assignee-avatar {display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--green);color:var(--surface);font-weight:700}
 .live-assignee>div {display:grid;flex:1}
 .live-assignee small {color:var(--quiet);font-size:11px}
 .live-assignee b {font-size:14px}

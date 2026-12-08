@@ -294,7 +294,10 @@ export default function MarketplaceHome({ admin, liveCatalog, go, notify }) {
   useEffect(() => {
     if (slides.length < 2) return undefined;
     const timer = setInterval(
-      () => setSlideIndex((current) => (current + 1) % slides.length),
+      () => {
+        if (!document.querySelector(".auth-portal-dialog[open]"))
+          setSlideIndex((current) => (current + 1) % slides.length);
+      },
       7000,
     );
     return () => clearInterval(timer);

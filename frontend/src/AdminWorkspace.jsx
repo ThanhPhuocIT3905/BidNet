@@ -7,6 +7,8 @@ import AdminSupportCenter from "./AdminSupportCenter.jsx";
 import { AdminLiveEvents, AdminLiveEventDetail, AdminLiveConsole, AdminLiveRequests } from "./Live.jsx";
 import { Modal, PageHeader, EmptyState, LoadingState, ErrorState, useConfirm } from "./UI.jsx";
 import Avatar from "./Avatar.jsx";
+import { LotPhoto } from "./Lot.jsx";
+import "./admin-auctions.css";
 import useAuctionUpdates from "./useAuctionUpdates.js";
 
 const menu = [
@@ -316,7 +318,7 @@ function Auctions({ notify }) {
       <PageHeader eyebrow="Danh mục phiên" title="Quản lý phiên đấu giá" description="Theo dõi giá, thời hạn và trạng thái. Chọn một phiên để xem chi tiết hoặc xử lý." />
       {liveError && <p className="muted small" role="status">Cập nhật trực tiếp tạm thời không khả dụng.</p>}
       <form
-        className="admin-filters"
+        className="admin-filters compact-filters"
         onSubmit={(e) => {
           e.preventDefault();
           setFilters(Object.fromEntries(new FormData(e.currentTarget)));
@@ -345,7 +347,7 @@ function Auctions({ notify }) {
           <>
             {data.items.length ? (
               <div className="table-wrap">
-                <table className="table">
+                <table className="table admin-auctions">
                   <thead>
                     <tr>
                       <th>Phiên / người bán</th>
@@ -360,11 +362,13 @@ function Auctions({ notify }) {
                     {data.items.map((p) => (
                       <tr key={p.id}>
                         <td>
-                          <a href={"#/product/" + p.id}>
-                            #{p.id} · {p.name}
+                          <a className="admin-lot" href={"#/product/" + p.id} title={p.name}>
+                            <span className="admin-lot-photo" aria-hidden="true"><LotPhoto item={p} /></span>
+                            <span>
+                              <strong>{p.name}</strong>
+                              <small>#{p.id} · {p.sellerName}</small>
+                            </span>
                           </a>
-                          <br />
-                          {p.sellerName}
                         </td>
                         <td>{money(p.currentPrice)}</td>
                         <td>{p.bidCount || 0}</td>
@@ -373,7 +377,7 @@ function Auctions({ notify }) {
                             {statusNames[p.status]}
                           </span>
                           {p.cancellationReason && (
-                            <p>{p.cancellationReason}</p>
+                            <details><summary>Lý do hủy</summary><p>{p.cancellationReason}</p></details>
                           )}
                         </td>
                         <td>{date(p.endTime)}</td>

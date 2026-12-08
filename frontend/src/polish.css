@@ -31,9 +31,7 @@
   --header-glass: rgba(26, 36, 33, 0.9);
 }
 
-html {
-  scroll-behavior: smooth;
-}
+html:has(.auth-portal-dialog[open]) { overflow: hidden; scroll-behavior: auto; }
 
 body {
   font-family: var(--body-font);
@@ -46,25 +44,6 @@ body {
 }
 
 /* ---------- Refined Sticky Header & Navigation ---------- */
-.sticky-top-shell {
-  background: var(--header-glass);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  transition: box-shadow 0.25s var(--ease-smooth), background 0.25s var(--ease-smooth);
-}
-
-.sticky-top-shell .top {
-  background: transparent;
-}
-
-.sticky-top-shell.is-scrolled {
-  box-shadow: 0 8px 26px -8px rgba(16, 38, 30, 0.12);
-}
-
-:root[data-theme="dark"] .sticky-top-shell.is-scrolled {
-  box-shadow: 0 10px 30px -6px rgba(0, 0, 0, 0.48);
-}
-
 .brand {
   transition: opacity 0.18s var(--ease-smooth), transform 0.22s var(--ease-spring);
 }
@@ -73,19 +52,7 @@ body {
   opacity: 0.9;
 }
 
-.cat-btn {
-  border-radius: 10px;
-  font-weight: 600;
-  transition: border-color 0.2s var(--ease-smooth), color 0.2s var(--ease-smooth), background 0.2s var(--ease-smooth), box-shadow 0.2s;
-}
-
-.cat-btn:hover,
-.cat-menu.open .cat-btn {
-  border-color: var(--green);
-  color: var(--green);
-  background: var(--soft);
-  box-shadow: 0 2px 10px var(--green-ring);
-}
+.cat-menu { font-family: "Segoe UI", Arial, sans-serif; }
 
 .top-inner {
   position: relative;
@@ -95,45 +62,6 @@ body {
 .cat-menu,
 .account-menu {
   z-index: 50;
-}
-
-.cat-panel,
-.account-panel {
-  position: absolute;
-  top: calc(100% + 10px);
-  z-index: 120;
-  background: var(--surface);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-lg);
-  transform-origin: top left;
-  animation: dropdownReveal 0.2s var(--ease-spring) both;
-}
-
-/* Invisible hover bridge so moving the cursor across the 10px gap doesn't close the menu */
-.cat-panel::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -12px;
-  height: 12px;
-}
-
-.account-panel {
-  transform-origin: top right;
-}
-
-.cat-panel a,
-.account-panel a,
-.account-panel button {
-  border-radius: 8px;
-  transition: background 0.16s var(--ease-smooth), color 0.16s var(--ease-smooth), transform 0.18s var(--ease-spring);
-}
-
-.cat-panel a:hover,
-.account-panel a:hover,
-.account-panel button:hover {
-  transform: translateX(3px);
 }
 
 .top-search {
@@ -165,22 +93,6 @@ body {
 
 .fav-link:hover {
   background: var(--soft);
-  transform: translateY(-1px);
-}
-
-.account-menu summary {
-  padding: 4px 10px 4px 4px;
-  border-radius: 999px;
-  transition: background 0.18s var(--ease-smooth);
-}
-
-.account-menu summary::after {
-  display: none;
-  content: none;
-}
-
-.account-menu summary:hover {
-  background: var(--soft);
 }
 
 .main-nav {
@@ -197,32 +109,6 @@ body {
   display: none;
 }
 
-.main-nav a {
-  position: relative;
-  border-bottom: 0;
-  font-weight: 600;
-  transition: color 0.18s var(--ease-smooth);
-}
-
-.main-nav a::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2.5px;
-  border-radius: 99px;
-  background: var(--green);
-  transform: scaleX(0);
-  transform-origin: center;
-  transition: transform 0.24s var(--ease-spring);
-}
-
-.main-nav a:hover::after,
-.main-nav a.active::after {
-  transform: scaleX(1);
-}
-
 .nav-live-badge i,
 .live-home-notice-label i,
 .home-live-status.is-live i,
@@ -231,67 +117,55 @@ body {
 }
 
 /* ---------- Buttons & Inputs Micro-interactions ---------- */
-.btn,
-.btn.dark,
-.btn.secondary,
-.btn.ghost,
-.btn.danger {
+.btn:where(:not(.classic-auctions *)),
+.btn.dark:where(:not(.classic-auctions *)),
+.btn.secondary:where(:not(.classic-auctions *)),
+.btn.ghost:where(:not(.classic-auctions *)),
+.btn.danger:where(:not(.classic-auctions *)) {
   border-radius: 9px;
   transition: transform 0.2s var(--ease-spring), box-shadow 0.22s var(--ease-smooth), background 0.2s var(--ease-smooth), border-color 0.2s var(--ease-smooth), color 0.2s, filter 0.18s;
 }
 
-.btn:hover:not(:disabled),
-.btn.dark:hover:not(:disabled) {
+.btn:hover:not(:disabled):where(:not(.classic-auctions *)),
+.btn.dark:hover:not(:disabled):where(:not(.classic-auctions *)) {
   filter: none;
   background: var(--green-dark);
-  transform: translateY(-1.5px);
-  box-shadow: 0 8px 18px -6px rgba(20, 102, 87, 0.42);
 }
 
 .market-banner.is-live-slide .btn.dark:hover:not(:disabled),
 .live-hero .btn.dark:hover:not(:disabled) {
   background: #eef6f2;
   color: #0d4d42;
-  box-shadow: 0 10px 22px -6px rgba(0, 0, 0, 0.28);
 }
 
 .live-hero .btn.secondary:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.24);
+  background: #23685b;
   color: #ffffff;
   border-color: #ffffff;
 }
 
-:root[data-theme="dark"] .btn:hover:not(:disabled),
-:root[data-theme="dark"] .btn.dark:hover:not(:disabled) {
-  box-shadow: 0 8px 20px -6px rgba(144, 212, 185, 0.28);
-}
-
-.btn.secondary:hover:not(:disabled),
-.btn.ghost:hover:not(:disabled),
-.btn.light:hover:not(:disabled) {
+.btn.secondary:hover:not(:disabled):where(:not(.classic-auctions *)),
+.btn.ghost:hover:not(:disabled):where(:not(.classic-auctions *)),
+.btn.light:hover:not(:disabled):where(:not(.classic-auctions *)) {
   background: var(--soft);
   border-color: var(--green);
   color: var(--green);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-xs);
 }
 
-.btn.danger:hover:not(:disabled) {
+.btn.danger:hover:not(:disabled):where(:not(.classic-auctions *)) {
   background: #9c2429;
-  transform: translateY(-1px);
-  box-shadow: 0 8px 18px -6px rgba(184, 48, 53, 0.4);
 }
 
-.btn:active:not(:disabled) {
+.btn:active:not(:disabled):where(:not(.classic-auctions *)) {
   transform: translateY(0) scale(0.98);
 }
 
-input,
-select,
-textarea,
-.field input,
-.field select,
-.field textarea {
+input:where(:not(.classic-auctions *)),
+select:where(:not(.classic-auctions *)),
+textarea:where(:not(.classic-auctions *)),
+.field input:where(:not(.classic-auctions *)),
+.field select:where(:not(.classic-auctions *)),
+.field textarea:where(:not(.classic-auctions *)) {
   border-radius: 8px;
   transition: border-color 0.18s var(--ease-smooth), box-shadow 0.18s var(--ease-smooth), background 0.18s;
 }
@@ -308,16 +182,16 @@ textarea:focus,
 }
 
 /* ---------- Panels & Cards Surface Elevation ---------- */
-.panel,
-.card,
-.filter-panel,
-.news-card,
-.doc-card,
-.contact-card,
-.about-card,
-.home-calendar,
-.seller-card,
-.table-wrap {
+.panel:where(:not(.classic-auctions *)),
+.card:where(:not(.classic-auctions *)),
+.filter-panel:where(:not(.classic-auctions *)),
+.news-card:where(:not(.classic-auctions *)),
+.doc-card:where(:not(.classic-auctions *)),
+.contact-card:where(:not(.classic-auctions *)),
+.about-card:where(:not(.classic-auctions *)),
+.home-calendar:where(:not(.classic-auctions *)),
+.seller-card:where(:not(.classic-auctions *)),
+.table-wrap:where(:not(.classic-auctions *)) {
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-xs);
 }
@@ -348,16 +222,8 @@ textarea:focus,
   transition: background 0.18s var(--ease-smooth), color 0.18s var(--ease-smooth), transform 0.2s var(--ease-spring);
 }
 
-.market-categories a:hover {
-  transform: translateX(3px);
-}
-
 .market-categories a > span:last-child {
   transition: transform 0.2s var(--ease-spring);
-}
-
-.market-categories a:hover > span:last-child {
-  transform: translateX(3px);
 }
 
 .market-categories .all-categories {
@@ -365,10 +231,6 @@ textarea:focus,
   border-radius: 0;
   margin-inline: 0;
   padding: 13px 18px 8px;
-}
-
-.market-categories .all-categories:hover {
-  transform: none;
 }
 
 .market-banner {
@@ -429,11 +291,6 @@ textarea:focus,
   border: 1px solid var(--line);
   box-shadow: var(--shadow-sm);
   transition: transform 0.4s var(--ease-spring), box-shadow 0.3s var(--ease-smooth);
-}
-
-.market-feature:hover img {
-  transform: scale(1.025);
-  box-shadow: var(--shadow-md);
 }
 
 /* Fix dark-on-dark hero placeholder contrast cleanly */
@@ -516,11 +373,10 @@ textarea:focus,
 .home-live-section-heading > a:hover {
   background: var(--green);
   color: var(--surface);
-  transform: translateX(2px);
 }
 
 /* ---------- Auction Cards & Gentle Stagger ---------- */
-.auction-card {
+.auction-card:where(:not(.classic-auctions *)) {
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-xs);
   animation: cardReveal 0.38s var(--ease-spring) both;
@@ -528,30 +384,24 @@ textarea:focus,
   transition: transform 0.26s var(--ease-spring), box-shadow 0.26s var(--ease-smooth), border-color 0.22s var(--ease-smooth);
 }
 
-.auction-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-md);
+.auction-card:hover:where(:not(.classic-auctions *)) {
   border-color: var(--green);
 }
 
-.auction-card-media {
+.auction-card-media:where(:not(.classic-auctions *)) {
   background: var(--surface);
   border-bottom: 1px solid var(--line);
 }
 
-:root[data-theme="dark"] .auction-card-media {
+:root[data-theme="dark"] .auction-card-media:where(:not(.classic-auctions *)) {
   background: #202d29;
 }
 
-.auction-card-media img {
+.auction-card-media img:where(:not(.classic-auctions *)) {
   transition: transform 0.42s var(--ease-spring);
 }
 
-.auction-card:hover .auction-card-media img {
-  transform: scale(1.055);
-}
-
-.auction-card-media .badge {
+.auction-card-media .badge:where(:not(.classic-auctions *)) {
   border-radius: 999px;
   padding: 5px 10px;
   font-weight: 700;
@@ -559,67 +409,43 @@ textarea:focus,
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
-.auction-card-media .badge.Active {
+.auction-card-media .badge.Active:where(:not(.classic-auctions *)) {
   background: var(--green);
   color: var(--surface);
 }
 
-.auction-card-media .countdown {
+.auction-card-media .countdown:where(:not(.classic-auctions *)) {
   font-weight: 600;
   letter-spacing: 0.01em;
   backdrop-filter: blur(6px);
 }
 
-.fav-toggle {
+.fav-toggle:where(:not(.classic-auctions *)) {
   box-shadow: var(--shadow-xs);
   transition: transform 0.22s var(--ease-spring), border-color 0.18s, color 0.18s, background 0.18s;
 }
 
-.fav-toggle:hover {
-  transform: scale(1.12);
+.fav-toggle:hover:where(:not(.classic-auctions *)) {
   border-color: var(--green);
   color: var(--green);
 }
 
-.fav-toggle.on {
+.fav-toggle.on:where(:not(.classic-auctions *)) {
   animation: heartPop 0.34s var(--ease-spring);
 }
 
-.card-arrow {
+.card-arrow:where(:not(.classic-auctions *)) {
   border-radius: 8px;
   transition: background 0.2s var(--ease-smooth), color 0.2s var(--ease-smooth), border-color 0.2s, transform 0.22s var(--ease-spring);
 }
 
-.auction-card:hover .card-arrow {
+.auction-card:hover .card-arrow:where(:not(.classic-auctions *)) {
   background: var(--green);
   border-color: var(--green);
   color: var(--surface);
-  transform: translate(2px, -2px);
 }
 
 /* ---------- Live Event Cards ---------- */
-.home-live-card,
-.live-event-card {
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-xs);
-  transition: transform 0.26s var(--ease-spring), box-shadow 0.26s var(--ease-smooth), border-color 0.22s;
-}
-
-.home-live-card:hover,
-.live-event-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-md);
-  border-color: var(--green);
-}
-
-.home-live-card-image img {
-  transition: transform 0.45s var(--ease-spring);
-}
-
-.home-live-card:hover .home-live-card-image img {
-  transform: scale(1.05);
-}
-
 .home-live-grid > .empty,
 .home-live-empty {
   grid-column: 1 / -1;
@@ -647,8 +473,6 @@ textarea:focus,
 .market-shortcuts a:hover,
 .news-card:hover,
 .doc-list a:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-md);
   border-color: var(--green);
 }
 
@@ -659,11 +483,6 @@ textarea:focus,
 .home-category-image img,
 .home-result-image img {
   transition: transform 0.42s var(--ease-spring);
-}
-
-.home-categories > a:hover .home-category-image img,
-.home-results > a:hover .home-result-image img {
-  transform: scale(1.05);
 }
 
 .market-shortcuts a {
@@ -693,7 +512,6 @@ textarea:focus,
 
 .home-agenda > a:hover {
   background: var(--soft);
-  transform: translateX(3px);
 }
 
 .home-news > a {
@@ -762,8 +580,6 @@ textarea:focus,
 
 .seller-strip:hover,
 .home-ai:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-sm);
   border-color: var(--green);
 }
 
@@ -868,10 +684,6 @@ textarea:focus,
   transition: transform 0.18s var(--ease-spring), border-color 0.18s, box-shadow 0.18s;
 }
 
-.gallery-thumb:hover {
-  transform: translateY(-2px);
-}
-
 .gallery-thumb.active {
   border-color: var(--green);
   box-shadow: 0 0 0 2px var(--green-ring);
@@ -913,7 +725,6 @@ textarea:focus,
   background: var(--green);
   color: var(--surface);
   border-color: var(--green);
-  transform: translateY(-1px);
 }
 
 /* ---------- Explore Mobile Collapsible Filter ---------- */
@@ -927,13 +738,11 @@ textarea:focus,
 }
 
 /* ---------- Modals, Toast, Floating Buttons ---------- */
-dialog[open],
-.auth-dialog[open] {
+dialog:not(.auth-dialog)[open] {
   animation: dialogPopIn 0.24s var(--ease-spring) both;
 }
 
-dialog::backdrop,
-.auth-dialog::backdrop {
+dialog:not(.auth-dialog)::backdrop {
   animation: backdropFade 0.2s ease both;
 }
 
@@ -948,17 +757,8 @@ dialog::backdrop,
   animation: fadeScaleIn 0.22s var(--ease-spring) both;
 }
 
-.back-to-top:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-md);
-}
-
 .bn-fab {
   transition: transform 0.24s var(--ease-spring), box-shadow 0.24s var(--ease-smooth) !important;
-}
-
-.bn-fab:hover {
-  transform: translateY(-3px) scale(1.03) !important;
 }
 
 .bn-chat-panel {
@@ -969,11 +769,6 @@ dialog::backdrop,
 @keyframes pageFadeGlide {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes dropdownReveal {
-  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @keyframes slideCopyIn {
@@ -1062,10 +857,10 @@ dialog::backdrop,
   .mobile-filter-toggle {
     display: inline-flex;
   }
-  .filter-panel.is-mobile-collapsed {
+  .filter-panel.is-mobile-collapsed:where(:not(.classic-auctions *)) {
     display: none;
   }
-  .filter-panel {
+  .filter-panel:where(:not(.classic-auctions *)) {
     position: static;
     margin-bottom: 18px;
     animation: fadeSlideDown 0.24s var(--ease-spring) both;
@@ -1191,10 +986,10 @@ dialog::backdrop,
 }
 
 @media (max-width: 360px) {
-  .auction-grid,
-  .skeleton-card-grid,
-  .search-layout .auction-grid,
-  .search-layout .skeleton-card-grid {
+  .auction-grid:where(:not(.classic-auctions *)),
+  .skeleton-card-grid:where(:not(.classic-auctions *)),
+  .search-layout .auction-grid:where(:not(.classic-auctions *)),
+  .search-layout .skeleton-card-grid:where(:not(.classic-auctions *)) {
     grid-template-columns: 1fr;
   }
 }
@@ -1203,6 +998,10 @@ dialog::backdrop,
    Split-Screen Auctora Auth Portal Modal (Light & Dark + Mobile Responsive)
    ========================================================================== */
 .auth-dialog.auth-portal-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  box-sizing: border-box;
   width: min(1040px, calc(100vw - 28px));
   max-height: min(760px, calc(100dvh - 28px));
   border-radius: 20px;
@@ -1214,13 +1013,12 @@ dialog::backdrop,
 
 .auth-dialog.auth-portal-dialog::backdrop {
   background: rgba(7, 28, 22, 0.62);
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
 }
 
 .auth-portal-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   min-height: min(650px, calc(100dvh - 30px));
   max-height: min(760px, calc(100dvh - 28px));
 }
@@ -1284,7 +1082,6 @@ dialog::backdrop,
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.34);
   background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(6px);
   font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -1295,7 +1092,6 @@ dialog::backdrop,
 .auth-hero-copy {
   margin: auto 0;
   padding: 8px 0;
-  animation: slideCopyIn 0.36s var(--ease-spring) both;
 }
 
 .auth-hero-kicker {
@@ -1362,16 +1158,10 @@ dialog::backdrop,
   transition: transform 0.2s var(--ease-spring);
 }
 
-.auth-news-head a:hover {
-  transform: translate(2px, -2px);
-}
-
 .auth-news-card {
   border-radius: 14px;
   border: 1px solid rgba(255, 255, 255, 0.2);
   background: linear-gradient(155deg, rgba(16, 78, 63, 0.72), rgba(7, 36, 29, 0.86));
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
   padding: 15px 16px 12px;
   display: grid;
   gap: 10px;
@@ -1381,7 +1171,6 @@ dialog::backdrop,
   display: grid;
   gap: 5px;
   color: #ffffff;
-  animation: pageFadeGlide 0.3s var(--ease-spring) both;
 }
 
 .auth-news-slide small {
@@ -1447,6 +1236,8 @@ dialog::backdrop,
 
 /* Right Form Pane */
 .auth-form-pane {
+  min-height: 0;
+  scrollbar-gutter: stable;
   display: flex;
   flex-direction: column;
   background: var(--surface);
@@ -1455,6 +1246,8 @@ dialog::backdrop,
   overscroll-behavior: contain;
   padding: 22px 34px 28px;
 }
+
+.auth-form-pane > * { flex-shrink: 0; }
 
 .auth-pane-top {
   display: flex;
@@ -1692,6 +1485,7 @@ dialog::backdrop,
   }
   .auth-portal-grid {
     grid-template-columns: 1fr;
+    grid-template-rows: auto auto;
     min-height: 0;
     max-height: calc(100dvh - 20px);
     overflow-y: auto;
@@ -1738,5 +1532,26 @@ dialog::backdrop,
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Keep navigation and live event controls steady during pointer movement. */
+.sticky-top-shell :is(a, button, summary), .live-event-grid .btn, .live-hero .btn, .home-live-card .btn { transition: none; }
+.sticky-top-shell .btn:active:not(:disabled), .live-event-grid .btn:active:not(:disabled), .live-hero .btn:active:not(:disabled) { transform: none; }
+
+.classic-auctions { --display: "Segoe UI", Arial, sans-serif; font-family: var(--display); }
+
+@media (min-width: 901px) {
+  .classic-auctions .filter-panel {
+    position: sticky;
+    top: 92px;
+    align-self: start;
+    max-height: calc(100dvh - 108px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .sticky-top-shell:not(.is-compact) ~ main .classic-auctions .filter-panel {
+    top: 190px;
+    max-height: calc(100dvh - 206px);
   }
 }

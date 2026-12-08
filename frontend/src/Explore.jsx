@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { api, query } from "./api";
-import { AuctionCard, SkeletonCards, useApi, useFavorites, statusNames } from "./widgets.jsx";
+import { AuctionCard, useApi, useFavorites, statusNames } from "./widgets.jsx";
 import { MoneyInput } from "./UI.jsx";
 
 const defaults = { q: "", category: "", minPrice: "", maxPrice: "" };
@@ -37,7 +37,6 @@ export default function Explore({ route }) {
   const [page, setPage] = useState(1);
   const [revision, retry] = useState(0);
   const [invalid, setInvalid] = useState("");
-  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const { ids, toggle } = useFavorites();
   const categories = useApi("/api/Categories", revision);
   const path =
@@ -58,7 +57,6 @@ export default function Explore({ route }) {
     }
     setPage(1);
     setFilters({ ...draft, q: draft.q.trim() });
-    setMobileFiltersOpen(false);
   }
   function reset() {
     setDraft(defaults);
@@ -99,21 +97,7 @@ export default function Explore({ route }) {
       </div>
 
       <div className="search-layout">
-        <button
-          type="button"
-          className="btn secondary mobile-filter-toggle"
-          aria-expanded={mobileFiltersOpen}
-          onClick={() => setMobileFiltersOpen((open) => !open)}
-        >
-          <span>
-            ☰ Bộ lọc{activeChips.length ? ` (${activeChips.length})` : ""}
-          </span>
-          <span aria-hidden="true">{mobileFiltersOpen ? "▲" : "▼"}</span>
-        </button>
-        <aside
-          className={`filter-panel ${mobileFiltersOpen ? "" : "is-mobile-collapsed"}`}
-          aria-label="Bộ lọc"
-        >
+        <aside className="filter-panel" aria-label="Bộ lọc">
           <div className="filter-title">
             <h2>Bộ lọc</h2>
             <button type="button" className="link-btn" onClick={reset}>
@@ -257,15 +241,14 @@ export default function Explore({ route }) {
               </button>
             </div>
           ) : !data ? (
-            <SkeletonCards count={6} />
+            <div className="card-grid-skeleton" aria-label="Đang tải phiên đấu giá" />
           ) : data.items.length ? (
             <>
               <div className="auction-grid">
-                {data.items.map((item, idx) => (
+                {data.items.map((item) => (
                   <AuctionCard
                     key={item.id}
                     item={item}
-                    index={idx}
                     favorite={ids.includes(item.id)}
                     onFavorite={toggle}
                   />

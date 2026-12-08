@@ -161,23 +161,22 @@ export function AuthModal({ tab, onTab, onClose, onLogin }) {
     const dialog = ref.current;
     const previous = document.activeElement;
     if (!dialog.open) dialog.showModal();
-    dialog.querySelector("input")?.focus();
+    dialog.querySelector("input")?.focus({ preventScroll: true });
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       if (dialog.open) dialog.close();
       document.body.style.overflow = overflow;
-      if (previous?.isConnected) previous.focus();
+      if (previous?.isConnected) previous.focus({ preventScroll: true });
     };
   }, []);
 
   useEffect(() => {
-    if (items.length < 2) return;
-    const id = setInterval(() => {
-      setNewsIdx((i) => (i + 1) % items.length);
-    }, 5500);
-    return () => clearInterval(id);
-  }, [items.length]);
+    const pane = ref.current?.querySelector(".auth-form-pane");
+    if (pane) pane.scrollTop = 0;
+    const grid = ref.current?.querySelector(".auth-portal-grid");
+    if (grid) grid.scrollTop = 0;
+  }, [tab]);
 
   const register = tab === "register";
   const currentNews = items[newsIdx % Math.max(items.length, 1)];
@@ -209,7 +208,7 @@ export function AuthModal({ tab, onTab, onClose, onLogin }) {
             <span className="auth-hero-pill">SÀN ĐẤU GIÁ</span>
           </div>
 
-          <div className="auth-hero-copy" key={tab}>
+          <div className="auth-hero-copy">
             <div className="auth-hero-kicker">
               <i aria-hidden="true" />
               CHÀO MỪNG ĐẾN VỚI AUCTORA

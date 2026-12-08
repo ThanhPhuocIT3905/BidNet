@@ -1,3 +1,4 @@
+import { LotPhoto } from "./Lot.jsx";
 import React, { useEffect, useState } from "react";
 import { api, json, query, date, money } from "./api";
 import { PageHeader, LoadingState, ErrorState, EmptyState } from "./UI.jsx";
@@ -54,7 +55,19 @@ export function TicketDetail({ id, user, notify, onChange = () => {} }) {
 export function AdminOrders() {
   const [page, setPage] = useState(1), [status, setStatus] = useState(""), [q, setQ] = useState("");
   const r = useData(`/api/Orders?${query({ page, status, q })}`);
-  return <><PageHeader title="Quản lý đơn hàng" description="Tra cứu giao dịch theo mã, sản phẩm hoặc tài khoản." /><form className="admin-filters" onSubmit={e => { e.preventDefault(); setQ(new FormData(e.currentTarget).get("q")); setPage(1); }}><label>Tìm kiếm<input name="q" /></label><label>Trạng thái<select value={status} onChange={e => { setStatus(e.target.value); setPage(1); }}><option value="">Tất cả</option>{["Pending", "Paid", "Delivered", "Cancelled"].map(s => <option key={s} value={s}>{labels[s]}</option>)}</select></label><button className="btn">Tìm kiếm</button></form><Result result={r}>{d => <><div className="panel table-wrap"><table className="table"><thead><tr><th>Đơn</th><th>Sản phẩm</th><th>Người mua / bán</th><th>Giá chốt</th><th>Trạng thái</th></tr></thead><tbody>{d.items.map(o => <tr key={o.id}><td><a href={`#/admin/orders/${o.id}`}>#{o.id}</a></td><td>{o.productName}</td><td>{o.buyerName} / {o.sellerName}</td><td>{money(o.finalPrice)}</td><td>{labels[o.status]}</td></tr>)}</tbody></table>{!d.items.length && <EmptyState title="Không có đơn phù hợp" />}</div><Pager page={page} total={d.totalCount} setPage={setPage} /></>}</Result></>;
+  return <><PageHeader title="Quản lý đơn hàng" description="Tra cứu giao dịch theo mã, sản phẩm hoặc tài khoản." /><form className="admin-filters compact-filters" onSubmit={e => { e.preventDefault(); setQ(new FormData(e.currentTarget).get("q")); setPage(1); }}><label>Tìm kiếm<input name="q" /></label><label>Trạng thái<select value={status} onChange={e => { setStatus(e.target.value); setPage(1); }}><option value="">Tất cả</option>{["Pending", "Paid", "Delivered", "Cancelled"].map(s => <option key={s} value={s}>{labels[s]}</option>)}</select></label><button className="btn">Tìm kiếm</button></form><Result result={r}>{d => <><div className="panel table-wrap"><table className="table admin-orders"><thead><tr><th>Đơn</th><th>Sản phẩm</th><th>Người mua / bán</th><th>Giá chốt</th><th>Trạng thái</th></tr></thead><tbody>{d.items.map(o => <tr key={o.id}><td><a href={`#/admin/orders/${o.id}`}>#{o.id}</a></td>
+  <td>
+    <a className="admin-lot" href={"#/admin/orders/" + o.id}>
+      <span className="admin-lot-photo" aria-hidden="true">
+        <LotPhoto item={{ id: o.productId, name: o.productName, imageUrl: o.productImageUrl }} />
+      </span>
+      <strong>{o.productName}</strong>
+    </a>
+  </td>
+  <td><div>Mua: {o.buyerName}</div><div className="muted">Bán: {o.sellerName}</div></td>
+  <td>{money(o.finalPrice)}</td>
+  <td><span className={"badge " + o.status}>{labels[o.status] || o.status}</span></td>
+</tr>)}</tbody></table>{!d.items.length && <EmptyState title="Không có đơn phù hợp" />}</div><Pager page={page} total={d.totalCount} setPage={setPage} /></>}</Result></>;
 }
 export function AuditLogs() {
   const [page, setPage] = useState(1), [entityType, setType] = useState("");
