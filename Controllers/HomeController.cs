@@ -48,7 +48,7 @@ public class HomeController(AppDbContext db) : ControllerBase
         var newlyListed = await available.OrderByDescending(p => p.CreatedAt).ThenByDescending(p => p.Id)
             .Take(4).Select(p => new
             {
-                p.Id, p.Name, p.ImageUrl, p.Category, p.CurrentPrice, p.StartingPrice,
+                p.Id, p.Name, p.ImageUrl, Category = p.CategoryRef == null ? null : p.CategoryRef.Name, p.CurrentPrice, p.StartingPrice,
                 Status = p.Status.ToString(), p.StartTime, p.EndTime, BidCount = p.Bids.Count
             }).ToListAsync(ct);
         return Ok(new

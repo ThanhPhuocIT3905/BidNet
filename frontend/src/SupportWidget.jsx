@@ -330,7 +330,17 @@ export default function SupportWidget({ route, user, go, openAuth, notify }) {
     }
   }, [open, tab, user?.id]);
 
-  // SignalR connection for Live Support Ticket
+  const syncSequence = useRef(0);
+  const liveVisible = useRef(false);
+  liveVisible.current = open && !minimized && tab === "live";
+  async function syncTicket(id) {
+    const seq = ++syncSequence.current;
+    const detail = await api(`/api/support/${id}?messagePage=1`);
+    if (seq === syncSequence.current)
+      setActiveTicket(prev => prev?.id === id ? detail : prev);
+    return detail;
+  }
+
   useEffect(() => {
     const token = getSession()?.accessToken;
     if (!user || !token || !activeTicket?.id) {
@@ -349,15 +359,14 @@ export default function SupportWidget({ route, user, go, openAuth, notify }) {
       .withAutomaticReconnect()
       .build();
 
+    let disposed = false;
+    const refresh = () => {
+      if (!disposed) syncTicket(activeTicket.id).catch(() => {});
+    };
     conn.on("MessageReceived", (msg) => {
-      setActiveTicket((prev) => {
-        if (!prev) return prev;
-        if (prev.messages?.some((m) => m.id === msg.id)) return prev;
-        return { ...prev, messages: [...(prev.messages || []), msg] };
-      });
-      if (!open || minimized || tab !== "live") {
-        setUnread((u) => u + 1);
-      }
+      if (disposed) return;
+      refresh();
+      if (msg.isAdmin && !liveVisible.current) setUnread(u => u + 1);
     });
 
     conn.on("TypingStarted", (info) => {
@@ -370,26 +379,34 @@ export default function SupportWidget({ route, user, go, openAuth, notify }) {
       setAgentTyping("");
     });
 
-    conn.on("TicketStatusChanged", ({ ticketId, status }) => {
-      if (activeTicket?.id === ticketId) {
-        setActiveTicket((prev) => (prev ? { ...prev, status } : prev));
-        // Reload to refresh RowVersion
-        api(`/api/support/${ticketId}?messagePage=1`)
-          .then(setActiveTicket)
-          .catch(() => {});
-      }
+    conn.on("TicketStatusChanged", ({ ticketId }) => {
+      if (ticketId === activeTicket.id) refresh();
     });
-
-    conn
-      .start()
-      .then(() => {
+    const disconnected = () => {
+      if (!disposed) setHubConnected(false);
+    };
+    const join = async () => {
+      if (disposed) return;
+      await conn.invoke("JoinTicket", activeTicket.id);
+      if (!disposed) {
         setHubConnected(true);
-        return conn.invoke("JoinTicket", activeTicket.id);
-      })
-      .catch(() => setHubConnected(false));
-
+        refresh();
+      }
+    };
+    conn.onreconnecting(disconnected);
+    conn.onclose(disconnected);
+    conn.onreconnected(() => join().catch(disconnected));
     hubRef.current = conn;
+    conn.start().then(join).catch(disconnected);
+    const timer = setInterval(() => {
+      if (liveVisible.current && conn.state !== signalR.HubConnectionState.Connected) refresh();
+    }, 10000);
     return () => {
+      disposed = true;
+      ++syncSequence.current;
+      clearInterval(timer);
+      hubRef.current = null;
+      setAgentTyping("");
       conn.invoke("LeaveTicket", activeTicket.id).catch(() => {});
       conn.stop().catch(() => {});
       setHubConnected(false);
@@ -444,23 +461,24 @@ export default function SupportWidget({ route, user, go, openAuth, notify }) {
     if (!text || sendingLive || !activeTicket) return;
     setSendingLive(true);
     try {
-      const msg = await json(
-        "POST",
-        `/api/support/${activeTicket.id}/messages`,
-        {
-          message: text,
-          version: activeTicket.version,
-        },
-      );
-      setLiveInput("");
-      if (hubRef.current && hubConnected) {
-        hubRef.current.invoke("TypingStopped", activeTicket.id).catch(() => {});
+      const id = activeTicket.id;
+      const hub = hubRef.current;
+      const post = version => json("POST", `/api/support/${id}/messages`, { message: text, version });
+      try {
+        await post(activeTicket.version);
+      } catch (err) {
+        // Only retry an explicitly rejected write, never an uncertain network result.
+        if (err.status !== 409 || err.code !== "stale_version" || hub !== hubRef.current) throw err;
+        const current = await syncTicket(id);
+        if (hub !== hubRef.current) return;
+        if (current.status === "Resolved" && activeTicket.status !== "Resolved")
+          throw new Error("Yêu cầu vừa được giải quyết. Gửi lại nếu bạn muốn mở lại yêu cầu.");
+        await post(current.version);
       }
-      // Refresh full ticket to stay synced with RowVersion & messages
-      const refreshed = await api(
-        `/api/support/${activeTicket.id}?messagePage=1`,
-      );
-      setActiveTicket(refreshed);
+      if (hub !== hubRef.current) return;
+      setLiveInput(value => value.trim() === text ? "" : value);
+      if (hubConnected) hub?.invoke("TypingStopped", id).catch(() => {});
+      await syncTicket(id).catch(() => notify?.("Đã gửi tin nhắn. Chưa tải được hội thoại mới nhất."));
     } catch (err) {
       notify?.(err.message || "Không gửi được tin nhắn");
     } finally {

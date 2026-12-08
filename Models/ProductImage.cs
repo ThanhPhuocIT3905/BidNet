@@ -17,6 +17,7 @@ public class ProductImage
     public string ContentType { get; set; } = string.Empty;
 
     // Kích thước file gốc (bytes) — chỉ để hiển thị thông tin.
+    public int SortOrder { get; set; }
     public long Length { get; set; }
 
     // Public ID do Cloudinary cấp; dùng để xóa ảnh khi cần.

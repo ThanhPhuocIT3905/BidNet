@@ -23,7 +23,7 @@ public class ProductService(AppDbContext db, CurrentUser currentUser, IConfigura
         if (!string.IsNullOrWhiteSpace(filter.Q))
             query = query.Where(p => p.Name.Contains(filter.Q.Trim()));
         if (!string.IsNullOrWhiteSpace(filter.Category))
-            query = query.Where(p => p.Category == filter.Category.Trim());
+            query = query.Where(p => p.CategoryRef != null && p.CategoryRef.Name == filter.Category.Trim());
         // Chỉ nhận đúng giá trị enum; chuỗi lạ phải báo 400 thay vì trả danh sách rỗng.
         if (!string.IsNullOrWhiteSpace(filter.Status))
         {
@@ -118,7 +118,7 @@ public class ProductService(AppDbContext db, CurrentUser currentUser, IConfigura
             StartTime = request.StartTime,
             EndTime = request.EndTime,
             ImageUrl = request.ImageUrl,
-            Category = category?.Name ?? request.Category?.Trim(),
+            CategoryRef = category,
             CategoryId = category?.Id ?? request.CategoryId,
             SellerId = user.Id,
             Seller = user,
@@ -155,7 +155,7 @@ public class ProductService(AppDbContext db, CurrentUser currentUser, IConfigura
         product.StartTime = request.StartTime;
         product.EndTime = request.EndTime;
         product.ImageUrl = request.ImageUrl;
-        product.Category = category?.Name ?? request.Category?.Trim();
+        product.CategoryRef = category;
         product.CategoryId = category?.Id ?? request.CategoryId;
         product.Status = request.Publish ? ProductStatus.Scheduled : ProductStatus.Draft;
         product.UpdatedAt = DateTime.UtcNow;
@@ -232,7 +232,6 @@ public class ProductService(AppDbContext db, CurrentUser currentUser, IConfigura
 
     // Mapper dùng Seller.Username và Winner.Username nên truy vấn phải Include trước.
     // Xác định danh mục hợp lệ: ưu tiên CategoryId, sau đó khớp theo tên.
-    // Trả null nếu client chỉ gửi chuỗi danh mục tự do (tương thích dữ liệu cũ).
     private async Task<Category?> ResolveCategoryAsync(int? categoryId, string? categoryName, CancellationToken ct)
     {
         if (categoryId is int id)
@@ -250,7 +249,7 @@ public class ProductService(AppDbContext db, CurrentUser currentUser, IConfigura
     }
 
     private static IQueryable<Product> WithUsers(IQueryable<Product> query) =>
-        query.Include(p => p.Seller).Include(p => p.Winner).Include(p => p.Bids);
+        query.Include(p => p.CategoryRef).Include(p => p.Seller).Include(p => p.Winner).Include(p => p.Bids);
 
     private static async Task<PagedResponseDto<ProductResponseDto>> PageAsync(
         IOrderedQueryable<Product> query, int page, int size, CancellationToken ct)

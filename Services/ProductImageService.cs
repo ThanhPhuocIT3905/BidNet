@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BidNet.Services;
 
-public class ProductImageService(
+public partial class ProductImageService(
     AppDbContext db,
     CurrentUser currentUser,
     Cloudinary cloudinary,
@@ -38,6 +38,8 @@ public class ProductImageService(
 
         await RequireEditableAsync(product, ct);
 
+        var existing = await db.ProductImages.Where(x => x.ProductId == productId && !x.ContentType.StartsWith("video/")).ToListAsync(ct);
+        if (existing.Count >= 10) throw new ApiException(400,"image_limit","Tối đa 10 ảnh.");
         // Kiểm tra MIME type hợp lệ.
         if (!AllowedMimeTypes.Contains(file.ContentType))
             throw new ApiException(400, "INVALID_FILE_TYPE", "Chỉ chấp nhận ảnh định dạng JPEG, PNG, WebP hoặc GIF.");
@@ -69,6 +71,7 @@ public class ProductImageService(
 
         var image = new ProductImage
         {
+            SortOrder = existing.Select(x => x.SortOrder).DefaultIfEmpty(-1).Max() + 1,
             FileName = Path.GetFileName(file.FileName),
             ContentType = file.ContentType,
             Length = file.Length,
@@ -80,8 +83,7 @@ public class ProductImageService(
 
         db.ProductImages.Add(image);
 
-        // Cập nhật ImageUrl của sản phẩm để trỏ đến ảnh Cloudinary mới nhất.
-        product.ImageUrl = uploadResult.SecureUrl.ToString();
+        if (existing.Count == 0) product.ImageUrl = image.CloudinaryUrl;
         product.UpdatedAt = DateTime.UtcNow;
 
         try
@@ -105,6 +107,7 @@ public class ProductImageService(
             .FirstOrDefaultAsync(pi => pi.Id == imageId, ct)
             ?? throw new ApiException(404, "IMAGE_NOT_FOUND", "Ảnh không tồn tại.");
 
+        if (image.CloudinaryPublicId.Length == 0) throw new ApiException(404,"local_image","Dùng đường dẫn ảnh gốc.");
         // Tải nội dung nhị phân từ Cloudinary CDN để trả về file stream
         var client = httpClientFactory.CreateClient();
         using var response = await client.GetAsync(image.CloudinaryUrl, ct);
@@ -137,12 +140,12 @@ public class ProductImageService(
         if (image.Product.ImageUrl == image.CloudinaryUrl)
             image.Product.ImageUrl = await db.ProductImages
                 .Where(p => p.ProductId == image.ProductId && p.Id != image.Id)
-                .OrderBy(p => p.UploadedAt).Select(p => p.CloudinaryUrl).FirstOrDefaultAsync(ct);
+                .Where(p => !p.ContentType.StartsWith("video/")).OrderBy(p => p.SortOrder).ThenBy(p => p.Id).Select(p => p.CloudinaryUrl).FirstOrDefaultAsync(ct);
         image.Product.UpdatedAt = DateTime.UtcNow;
         db.ProductImages.Remove(image);
         await db.SaveChangesAsync(ct);
         // Chỉ xóa file sau khi DB chấp nhận thay đổi; tranh chấp không làm mất ảnh.
-        await CleanupAsync(image.CloudinaryPublicId);
+        await CleanupAsync(image.CloudinaryPublicId, image.ContentType.StartsWith("video/"));
     }
 
     private async Task RequireEditableAsync(Product product, CancellationToken ct)
@@ -154,11 +157,12 @@ public class ProductImageService(
             throw new ApiException(409, "auction_started", "Chỉ được thay ảnh trước khi phiên bắt đầu và chưa có lượt giá.");
     }
 
-    private async Task CleanupAsync(string publicId)
+    private async Task CleanupAsync(string publicId, bool video = false)
     {
+        if (publicId.Length == 0) return;
         try
         {
-            var result = await cloudinary.DestroyAsync(new DeletionParams(publicId));
+            var result = await cloudinary.DestroyAsync(new DeletionParams(publicId) { ResourceType = video ? ResourceType.Video : ResourceType.Image });
             if (result.Error != null) logger.LogWarning("Cloudinary cleanup failed for {PublicId}: {Error}", publicId, result.Error.Message);
         }
         catch (Exception ex) { logger.LogWarning(ex, "Cloudinary cleanup failed for {PublicId}", publicId); }
@@ -172,7 +176,7 @@ public class ProductImageService(
 
         var images = await db.ProductImages.AsNoTracking()
             .Where(pi => pi.ProductId == productId)
-            .OrderBy(pi => pi.UploadedAt)
+            .OrderBy(pi => pi.SortOrder).ThenBy(pi => pi.Id)
             .ToListAsync(ct);
 
         return images.Select(MapToResponse);

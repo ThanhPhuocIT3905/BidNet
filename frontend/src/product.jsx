@@ -205,7 +205,7 @@ export function Product({ id, user, admin, go, notify, openAuth }) {
   }, [id, historyPage]);
   const loadedItem = product.data;
   useEffect(() => {
-    const refresh = () => product.reload();
+    const refresh = () => { product.reload(); images.reload(); selectImage(null); };
     window.addEventListener("Auctora:products-changed", refresh);
     return () => window.removeEventListener("Auctora:products-changed", refresh);
   }, [product.reload]);
@@ -233,7 +233,10 @@ export function Product({ id, user, admin, go, notify, openAuth }) {
     photoList.push({ url, label });
   };
   addPhoto(item?.imageUrl, "Ảnh chính");
-  (images.data || []).forEach((image) => addPhoto(image.url, image.fileName));
+  const gallery=(images.data || []).filter(x=>!x.contentType?.startsWith("video/"));
+  const video=(images.data || []).find(x=>x.contentType?.startsWith("video/"));
+  const showingVideo = !!video && selectedImage === video.url;
+  gallery.forEach((image) => addPhoto(image.url, image.fileName));
   const photo = selectedImage && photoList.some((entry) => entry.url === selectedImage)
     ? selectedImage
     : photoList[0]?.url || "";
@@ -474,8 +477,10 @@ export function Product({ id, user, admin, go, notify, openAuth }) {
           <div className="split product-layout">
             <div>
               <div className="detail-image">
-                <div key={photo || "empty"} className="detail-image-fade">
-                  {photo ? (
+                <div key={showingVideo ? video.url : photo || "empty"} className="detail-image-fade">
+                  {showingVideo ? (
+                    <video className="gallery-player" controls playsInline autoPlay aria-label="Video sản phẩm" src={video.url} />
+                  ) : photo ? (
                     <Magnifier
                       item={item}
                       src={photo}
@@ -486,12 +491,12 @@ export function Product({ id, user, admin, go, notify, openAuth }) {
                   )}
                 </div>
               </div>
-              {item.imageUrl?.startsWith("/images/products/") && <p className="small muted" style={{ marginTop: 8 }}>Ảnh tham khảo model từ nhà sản xuất hoặc nhà bán lẻ.</p>}
+              {!showingVideo && photo?.startsWith("/images/products/") && <p className="small muted" style={{ marginTop: 8 }}>Ảnh tham khảo model từ nhà sản xuất hoặc nhà bán lẻ.</p>}
               <div className="thumbnails">
-                {item.imageUrl && !isPlaceholderImage(item.imageUrl) && <button type="button" className={`gallery-thumb ${photo === item.imageUrl ? "active" : ""}`} aria-label="Xem ảnh chính" onClick={() => selectImage(item.imageUrl)}><img src={item.imageUrl} alt="Ảnh chính" /></button>}
-                {images.data?.map((image) => (
+                {item.imageUrl && !gallery.some(x=>x.url===item.imageUrl) && !isPlaceholderImage(item.imageUrl) && <button type="button" className={`gallery-thumb ${!showingVideo && photo === item.imageUrl ? "active" : ""}`} aria-pressed={!showingVideo && photo === item.imageUrl} aria-label="Xem ảnh chính" onClick={() => selectImage(item.imageUrl)}><img src={item.imageUrl} alt="Ảnh chính" /></button>}
+                {gallery.map((image) => (
                   <div key={image.id}>
-                    <button type="button" className={`gallery-thumb ${photo === image.url ? "active" : ""}`} onClick={() => selectImage(image.url)} aria-label={`Xem ${image.fileName}`}>
+                    <button type="button" className={`gallery-thumb ${!showingVideo && photo === image.url ? "active" : ""}`} aria-pressed={!showingVideo && photo === image.url} onClick={() => selectImage(image.url)} aria-label={`Xem ${image.fileName}`}>
                       <img src={image.url} alt={image.fileName} />
                     </button>
                     {!admin && user?.id === item.sellerId && item.status === "Scheduled" && Date.now() < parseApiDate(item.startTime).getTime() && (
@@ -505,6 +510,13 @@ export function Product({ id, user, admin, go, notify, openAuth }) {
                     )}
                   </div>
                 ))}
+                {video && (
+                  <button type="button" className="gallery-thumb gallery-clip" aria-label="Xem video sản phẩm"
+                    aria-pressed={showingVideo} onClick={() => selectImage(video.url)}>
+                    <video muted playsInline preload="metadata" aria-hidden="true" src={video.url + "#t=0.1"} />
+                    <span>▶ Video</span>
+                  </button>
+                )}
               </div>
               <div className="panel">
                 <h2>Thông tin phiên đấu giá</h2>

@@ -7,6 +7,7 @@ namespace BidNet.Services;
 /// </summary>
 public interface IProductImageService
 {
+    Task SaveMediaAsync(int productId, MediaForm input, CancellationToken ct);
     /// <summary>Tải ảnh lên và liên kết với sản phẩm.</summary>
     Task<ProductImageResponseDto> UploadAsync(int productId, IFormFile file, CancellationToken ct);
 

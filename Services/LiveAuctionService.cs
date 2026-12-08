@@ -605,8 +605,7 @@ public class LiveAuctionService(
 
         var sequence = (await db.LiveLots.Where(l => l.EventId == eventId)
             .Select(l => (int?)l.SequenceNumber).MaxAsync(ct) ?? 0) + 1;
-        var image = await db.ProductImages.AsNoTracking().Where(i => i.ProductId == product.Id)
-            .OrderBy(i => i.Id).Select(i => i.CloudinaryUrl).FirstOrDefaultAsync(ct) ?? product.ImageUrl;
+        var image = product.ImageUrl;
         var lot = new LiveLot
         {
             EventId = eventId,

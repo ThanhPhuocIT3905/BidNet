@@ -15,6 +15,13 @@ namespace BidNet.Controllers;
 [ApiController]
 public class ProductImagesController(IProductImageService imageService) : ControllerBase
 {
+    [Authorize, HttpPut("api/products/{productId:int}/media"), RequestSizeLimit(106000000)]
+    public async Task<IActionResult> SaveMedia(int productId, [FromForm] MediaForm input, CancellationToken ct)
+    {
+        await imageService.SaveMediaAsync(productId, input, ct);
+        return NoContent();
+    }
+
     // ── Upload ảnh cho sản phẩm
     [Authorize]
     [HttpPost("api/products/{productId:int}/images")]

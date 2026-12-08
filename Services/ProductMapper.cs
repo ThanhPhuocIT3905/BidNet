@@ -20,7 +20,7 @@ public static class ProductMapper
         Status = p.Status.ToString(),
         AuctionType = p.AuctionType.ToString(),
         ImageUrl = p.ImageUrl,
-        Category = p.Category,
+        Category = p.CategoryRef?.Name,
         CategoryId = p.CategoryId,
         BidCount = p.Bids?.Count ?? 0,
         SellerId = p.SellerId,

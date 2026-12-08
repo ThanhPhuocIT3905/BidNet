@@ -528,7 +528,51 @@ export function ProductForm({ id, go, notify, user, modal = false, onClose, onSa
   const [description, setDescription] = useState("");
   const [imageFiles, setImageFiles] = useState([]);
   const imageFilesRef = useRef([]);
-  const [savedImageUrl, setSavedImageUrl] = useState("");
+  const [clip,setClip] = useState(null);
+  const [checking,setChecking] = useState(false);
+  const [loaded,setLoaded] = useState(!id);
+  const version = useRef(null);
+  useEffect(()=>()=>{ if(clip?.file) URL.revokeObjectURL(clip.url); },[clip]);
+  function hydrate(p, media) {
+    const photos=media.filter(x=>!x.contentType.startsWith("video/"));
+    if(p.imageUrl && !photos.some(x=>x.url===p.imageUrl)) photos.unshift({id:0,url:p.imageUrl});
+    setImageFiles(photos.map(x=>({key:String(x.id),id:x.id,previewUrl:x.url})));
+    setClip(media.find(x=>x.contentType.startsWith("video/")) || null);
+    version.current=p.version;
+    setLoaded(true);
+  }
+  useEffect(()=>{
+    if(!id || !product.data?.id) return;
+    let active=true;
+    api('/api/products/'+id+'/images').then(rows=>{if(active) hydrate(product.data,rows)})
+      .catch(e=>{if(active)setError(e.message)});
+    return ()=>{active=false};
+  },[id,product.data]);
+  function move(from,to){
+    if(from<0 || from>=imageFiles.length || to<0 || to>=imageFiles.length) return;
+    const next=[...imageFiles];
+    next.splice(to,0,next.splice(from,1)[0]);
+    setImageFiles(next);
+  }
+  function chooseClip(e){
+    const file=e.target.files[0];
+    e.target.value="";
+    if(!file)return;
+    if(!["video/mp4","video/webm"].includes(file.type)||!file.size||file.size>52428800)
+      return setError("Chọn video MP4 hoặc WebM tối đa 50 MB.");
+    setChecking(true);
+    const url=URL.createObjectURL(file), probe=document.createElement("video");
+    probe.preload="metadata";
+    probe.onloadedmetadata=probe.onerror=()=>{
+      setChecking(false);
+      if(probe.videoWidth && probe.duration>0 && probe.duration<=60){
+        setClip({file,url});setError("");
+      }else{
+        URL.revokeObjectURL(url);setError("Không đọc được video hoặc video dài hơn 60 giây.");
+      }
+    };
+    probe.src=url;
+  }
   const [persistedProductId, setPersistedProductId] = useState(null);
   const [startingPrice, setStartingPrice] = useState("1000000");
   const [startTime, setStartTime] = useState("");
@@ -562,7 +606,7 @@ export function ProductForm({ id, go, notify, user, modal = false, onClose, onSa
       setName(p.name || "");
       setCategoryId(p.categoryId ? String(p.categoryId) : "");
       setDescription(p.description || "");
-      setSavedImageUrl(p.imageUrl || "");
+
       setStartingPrice(String(p.startingPrice || 1000000));
       setStartTime(local(p.startTime));
       setEndTime(local(p.endTime));
@@ -619,6 +663,7 @@ export function ProductForm({ id, go, notify, user, modal = false, onClose, onSa
   const handleImageSelection = (e) => {
     const selected = Array.from(e.currentTarget.files || []);
     e.currentTarget.value = "";
+    if(imageFiles.length+selected.length>10)return setError("Tối đa 10 ảnh. Vui lòng chọn ít ảnh hơn.");
     const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
     const valid = [];
     const rejected = [];
@@ -667,7 +712,8 @@ export function ProductForm({ id, go, notify, user, modal = false, onClose, onSa
         : `[Tình trạng: ${condition}]`;
       let targetId = id || persistedProductId;
       let currentProduct = targetId ? await api(`/api/products/${targetId}`) : null;
-      if (publish && imageFiles.length === 0 && !currentProduct?.imageUrl) {
+      if(!loaded || checking) throw new Error("Chờ tải xong ảnh và kiểm tra video.");
+      if (publish && imageFiles.length === 0) {
         throw new Error("Vui lòng tải ít nhất một ảnh từ thiết bị trước khi đăng sản phẩm.");
       }
       const body = {
@@ -691,26 +737,19 @@ export function ProductForm({ id, go, notify, user, modal = false, onClose, onSa
         setPersistedProductId(targetId);
       }
 
-      for (const image of [...imageFiles].reverse()) {
-        const formData = new FormData();
-        formData.append("file", image.file);
-        try {
-          await api(`/api/products/${targetId}/images`, {
-            method: "POST",
-            body: formData,
-          });
-        } catch (uploadError) {
-          const prefix = !id
-            ? "Sản phẩm đã được lưu ở trạng thái bản nháp."
-            : "Không thể tải ảnh lên.";
-          throw new Error(`${prefix} ${image.file.name}: ${uploadError.message}`);
-        }
-        URL.revokeObjectURL(image.previewUrl);
-        setImageFiles((current) => current.filter((item) => item.key !== image.key));
+      const media=new FormData();
+      let n=0;
+      for(const x of imageFiles){
+        if(x.file) media.append("photos",x.file);
+        media.append("order",String(x.file ? -(++n) : x.id));
       }
-
-      currentProduct = await api(`/api/products/${targetId}`);
-      setSavedImageUrl(currentProduct.imageUrl || "");
+      if(clip?.file) media.append("video",clip.file);
+      media.append("keepVideo",String(Boolean(clip && !clip.file)));
+      media.append("version",version.current ?? currentProduct.version);
+      await api('/api/products/'+targetId+'/media',{method:"PUT",body:media});
+      currentProduct=await api('/api/products/'+targetId);
+      hydrate(currentProduct,await api('/api/products/'+targetId+'/images'));
+      imageFiles.filter(x=>x.file).forEach(x=>URL.revokeObjectURL(x.previewUrl));
       let saved = currentProduct;
       if (id || !creating || publish) {
         saved = await json("PUT", `/api/products/${targetId}`, {
@@ -761,7 +800,7 @@ export function ProductForm({ id, go, notify, user, modal = false, onClose, onSa
         <div className="wizard-progress">
           {[
             { num: 1, title: "Thông tin" },
-            { num: 2, title: "Hình ảnh" },
+            { num: 2, title: "Ảnh & Video" },
             { num: 3, title: "Đấu giá" },
             { num: 4, title: "Xác nhận" },
           ].map((s) => (
@@ -854,7 +893,7 @@ export function ProductForm({ id, go, notify, user, modal = false, onClose, onSa
                 Hủy bỏ
               </button>
               <button type="submit" className="btn dark">
-                Tiếp tục: Thêm hình ảnh →
+                Tiếp tục: Thêm ảnh & video →
               </button>
             </div>
           </form>
@@ -862,60 +901,30 @@ export function ProductForm({ id, go, notify, user, modal = false, onClose, onSa
 
         {step === 2 && (
           <form onSubmit={handleNext}>
-            <h2>Bước 2: Hình ảnh sản phẩm</h2>
-            <p className="muted small">
-              Sản phẩm có hình ảnh rõ nét, nhiều góc chụp sẽ thu hút nhiều lượt đặt giá hơn.
-            </p>
-
-            <div className="field">
-              <label htmlFor="pimg">Chọn ảnh từ thiết bị</label>
-              <input
-                id="pimg"
-                type="file"
-                accept="image/jpeg,image/png,image/webp,image/gif"
-                multiple
-                disabled={busy}
-                onChange={handleImageSelection}
-              />
-              <small className="muted">
-                JPEG, PNG, WebP hoặc GIF · tối đa 5 MB mỗi ảnh. Ảnh sẽ được tải lên khi bạn lưu sản phẩm.
-              </small>
-            </div>
-
-            <div className="image-preview-box">
-              <div className="preview-label">Xem trước ảnh sản phẩm</div>
-              <div className="product-upload-preview-grid">
-                {savedImageUrl && (
-                  <div className="product-upload-preview">
-                    <img src={savedImageUrl} alt="Ảnh sản phẩm hiện tại" />
-                    <span>Ảnh hiện tại</span>
-                  </div>
-                )}
-                {imageFiles.map((image, index) => (
-                  <div className="product-upload-preview" key={image.key}>
-                    <img src={image.previewUrl} alt={`Ảnh sản phẩm ${index + 1}`} />
-                    <span title={image.file.name}>
-                      {index === 0 ? "Ảnh đại diện · " : ""}
-                      {image.file.name}
-                    </span>
-                    <button
-                      type="button"
-                      className="btn secondary"
-                      disabled={busy}
-                      aria-label={`Bỏ ảnh ${image.file.name}`}
-                      onClick={() => removeSelectedImage(image.key)}
-                    >
-                      Bỏ ảnh
-                    </button>
-                  </div>
-                ))}
-                {!savedImageUrl && imageFiles.length === 0 && (
-                  <div className="preview-placeholder">
-                    <span>Chưa chọn ảnh. Ảnh đầu tiên sẽ làm ảnh đại diện chính.</span>
-                  </div>
-                )}
+            <h2>Bước 2 · Hình ảnh &amp; Video</h2>
+            <fieldset className="media-picker" disabled={busy || !loaded}>
+              <legend>Ảnh sản phẩm · {imageFiles.length}/10</legend>
+              <p>JPEG, PNG, WebP hoặc GIF · tối đa 5 MB mỗi ảnh</p>
+              <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" aria-label="Thêm ảnh" onChange={handleImageSelection}/>
+              <h3>Xem trước sản phẩm</h3>
+              <p>Ảnh đầu tiên là ảnh đại diện. Kéo thả hoặc dùng mũi tên để đổi vị trí.</p>
+              <div className="media-grid">
+                {imageFiles.map((x,i)=><div key={x.key} draggable={!busy}
+                  onDragStart={e=>e.dataTransfer.setData("text/plain",x.key)}
+                  onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();if(!busy)move(imageFiles.findIndex(a=>a.key===e.dataTransfer.getData("text/plain")),i)}}>
+                  <img draggable={false} src={x.previewUrl} alt={"Ảnh "+(i+1)}/>
+                  {i===0?<strong>Ảnh đại diện</strong>:<button type="button" onClick={()=>move(i,0)}>Làm ảnh đại diện</button>}
+                  <div><button type="button" aria-label={"Chuyển ảnh "+(i+1)+" về trước"} disabled={!i} onClick={()=>move(i,i-1)}>←</button>
+                  <button type="button" onClick={()=>removeSelectedImage(x.key)}>Bỏ ảnh</button>
+                  <button type="button" aria-label={"Chuyển ảnh "+(i+1)+" ra sau"} disabled={i===imageFiles.length-1} onClick={()=>move(i,i+1)}>→</button></div>
+                </div>)}
               </div>
-            </div>
+              <h3>Video sản phẩm · Không bắt buộc</h3>
+              <p>1 video MP4 hoặc WebM · tối đa 50 MB và 60 giây</p>
+              {clip && <><video controls playsInline preload="metadata" src={clip.url}/><button type="button" onClick={()=>setClip(null)}>Bỏ video</button></>}
+              <label>{clip?"Thay video":"Chọn video"}<input type="file" disabled={checking} accept="video/mp4,video/webm" onChange={chooseClip}/></label>
+              {checking && <p role="status">Đang kiểm tra video…</p>}
+            </fieldset>
 
             <div className="wizard-actions">
               <button type="button" className="btn secondary" disabled={busy} onClick={() => setStep(1)}>
@@ -1016,11 +1025,12 @@ export function ProductForm({ id, go, notify, user, modal = false, onClose, onSa
 
             <div className="wizard-confirmation-grid">
               <div className="wizard-preview-col">
+                {clip && <video style={{width:"100%",maxHeight:240}} controls playsInline src={clip.url}/>}
                 <div className="card preview-card-box">
                   <div className="card-image">
-                    {imageFiles[0]?.previewUrl || savedImageUrl ? (
+                    {imageFiles[0]?.previewUrl ? (
                       <img
-                        src={imageFiles[0]?.previewUrl || savedImageUrl}
+                        src={imageFiles[0]?.previewUrl}
                         alt={name}
                       />
                     ) : (
@@ -1110,7 +1120,9 @@ export function ProductForm({ id, go, notify, user, modal = false, onClose, onSa
 }
 
 
-export function Orders({ go }) {
+export function Orders({ user, notify }) {
+  const [selected,setSelected] = useState(null);
+  const [saving,setSaving] = useState(false);
   const r = useRemote(() => api("/api/Orders/me"), []);
   return (
     <>
@@ -1147,7 +1159,8 @@ export function Orders({ go }) {
                 <td>
                   <button
                     className="btn secondary"
-                    onClick={() => go(`/order/${o.id}`)}
+                    aria-haspopup="dialog" aria-label={`Chi tiết đơn hàng #${o.id}`}
+                    onClick={() => setSelected(o.id)}
                   >
                     Chi tiết
                   </button>
@@ -1160,10 +1173,16 @@ export function Orders({ go }) {
           <div className="empty">Chưa có đơn hàng liên quan.</div>
         )}
       </div>
+      {selected && (
+        <Modal title={`Đơn hàng #${selected}`} className="order-dialog" busy={saving} onClose={() => setSelected(null)}>
+          <OrderDetail key={selected} id={selected} user={user} notify={notify} onBusy={setSaving} onChanged={r.reload} />
+        </Modal>
+      )}
     </>
   );
 }
-export function OrderDetail({ id, user, notify }) {
+export function OrderDetail({ id, user, notify, onBusy, onChanged }) {
+  const [section,setSection] = useState("info");
   const r = useRemote(() => api(`/api/Orders/${id}`), [id]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -1171,16 +1190,20 @@ export function OrderDetail({ id, user, notify }) {
   const mutate = async (method, path, body, successMessage = "Đã cập nhật đơn hàng.") => {
     if (busy) return;
     setBusy(true);
+    onBusy?.(true);
     setError("");
     try {
       await json(method, path, { ...body, version: r.data.version });
       notify(successMessage);
+      setSection("info");
       await r.reload();
     } catch (e) {
       setError(e.message);
       await r.reload();
     } finally {
       setBusy(false);
+      onBusy?.(false);
+      onChanged?.();
     }
   };
   const o = r.data;
@@ -1190,25 +1213,33 @@ export function OrderDetail({ id, user, notify }) {
     <>
       <Feedback {...r} />
       {o && (
-        <div className="panel form-wrap">
-          <h1>Đơn hàng #{id}</h1>
-          <h2>{o.productName}</h2>
-          <div className="meta-row">
-            <div className="price">{money(o.finalPrice)}</div>
-            <Badge value={o.status} />
+        <div className={onBusy ? "order-body" : "panel form-wrap order-body"}>
+          {!onBusy && <h1>Đơn hàng #{id}</h1>}
+          <div className="order-summary">
+            <div><h2>{o.productName}</h2><small>{date(o.createdAt)}</small></div>
+            <div><strong>{money(o.finalPrice)}</strong><Badge value={o.status} /></div>
           </div>
-          <p>Trạng thái thanh toán: {o.paymentStatus === "PAID" ? "Đã thanh toán" : "Chưa thanh toán"}</p>
-          <p>
-            Người mua: {o.buyerName}
-            <br />
-            Người bán: {o.sellerName}
-            <br />
-            Ngày tạo: {date(o.createdAt)}
-          </p>
-          <p>Địa chỉ: {o.shippingAddress || "Chưa cập nhật"}</p>
-          <p>Người nhận: {o.recipientName || "Chưa cập nhật"} · {o.recipientPhone || "Chưa có số điện thoại"}</p>
-          <p>Nhận tiền: {date(o.paidAt)} · Hoàn tất: {date(o.completedAt)}</p>
-          {o.cancellationReason && <p>Lý do hủy: {o.cancellationReason}</p>}
+          <nav className="order-switch" aria-label="Nội dung đơn hàng">
+            {[["info","Thông tin"],["shipping","Giao nhận"],["pay","Thanh toán"],["history","Lịch sử"]].map(([key,label]) =>
+              <button type="button" key={key} disabled={busy} aria-pressed={section===key} onClick={()=>{setSection(key);setError("")}}>{label}</button>)}
+          </nav>
+          {error && <div role="alert" className="notice error">{error}</div>}
+          {section==="info" && <>
+            <dl className="order-facts">
+              <div><dt>Người mua</dt><dd>{o.buyerName}</dd></div>
+              <div><dt>Người bán</dt><dd>{o.sellerName}</dd></div>
+              <div><dt>Người nhận</dt><dd>{[o.recipientName,o.recipientPhone].filter(Boolean).join(" · ") || "Chưa cập nhật"}</dd></div>
+              <div><dt>Địa chỉ giao hàng</dt><dd>{o.shippingAddress || "Chưa cập nhật"}</dd></div>
+              {o.completedAt && <div><dt>Hoàn tất</dt><dd>{date(o.completedAt)}</dd></div>}
+            </dl>
+            {o.cancellationReason && <p>Lý do hủy: {o.cancellationReason}</p>}
+            {user.id===o.buyerId && ["Pending","Paid"].includes(o.status) && <div className="order-buttons">
+              <button className="btn secondary" onClick={()=>setSection("shipping")}>Cập nhật giao nhận</button>
+              {canPay && <button className="btn dark" onClick={()=>setSection("pay")}>Thanh toán demo</button>}
+            </div>}
+          </>}
+          {section==="pay" && <>
+          {!canPay && <p>{o.paymentStatus==="PAID" ? "Đã thanh toán" : "Chưa thanh toán"}{o.paidAt && " · "+date(o.paidAt)}</p>}
           {canPay && (
             <section className="demo-payment" aria-labelledby="demo-payment-title">
               <div className="demo-payment-heading">
@@ -1281,7 +1312,9 @@ export function OrderDetail({ id, user, notify }) {
               </div>
             </section>
           )}
-          {user.role !== "Admin" && <a href={`#/contact?orderId=${id}`}>Yêu cầu hỗ trợ đơn hàng</a>}
+          </>}
+          <div hidden={section!=="shipping"}>
+          {!(user.id===o.buyerId && ["Pending","Paid"].includes(o.status)) && <p>{[o.recipientName,o.recipientPhone,o.shippingAddress].filter(Boolean).join(" · ") || "Chưa cập nhật thông tin giao nhận."}</p>}
           {user.id === o.buyerId && ["Pending", "Paid"].includes(o.status) && (
             <form
               onSubmit={(e) => {
@@ -1305,7 +1338,8 @@ export function OrderDetail({ id, user, notify }) {
                <button className="btn dark" disabled={busy}>Lưu địa chỉ</button>
             </form>
           )}
-          {(user.id === o.sellerId || user.role === "Admin") &&
+          </div>
+          {section==="info" && (user.id === o.sellerId || user.role === "Admin") &&
             ["Pending", "Paid"].includes(o.status) && (
               <form
                 onSubmit={(e) => {
@@ -1339,8 +1373,8 @@ export function OrderDetail({ id, user, notify }) {
                 <button className="btn secondary" disabled={busy}>Cập nhật trạng thái</button>
               </form>
             )}
-          {error && <div className="notice error">{error}</div>}
-          <OrderHistory id={id} version={o.version} />
+          {section==="history" && <OrderHistory id={id} version={o.version} />}
+          {user.role !== "Admin" && !busy && <a className="order-help" href={`#/contact?orderId=${id}`}>Yêu cầu hỗ trợ đơn hàng →</a>}
         </div>
       )}
     </>

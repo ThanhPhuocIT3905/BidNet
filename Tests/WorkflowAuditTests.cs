@@ -83,6 +83,29 @@ public class WorkflowAuditTests
         Assert.Single(db.ProductImages);
     }
 
+    [Fact]
+    public async Task Gallery_PersistsCoverAndOrder_WithoutUsingVideoAsCover()
+    {
+        await using var db = await Database();
+        var p = await db.Products.SingleAsync();
+        p.Status = ProductStatus.Draft;
+        p.StartTime = DateTime.UtcNow.AddDays(1);
+        foreach (var i in new[] {1,2,3})
+            db.ProductImages.Add(new ProductImage { Id=i, ProductId=1, CloudinaryUrl="url"+i,
+                ContentType=i==3 ? "video/mp4" : "image/png" });
+        await db.SaveChangesAsync();
+        var service = new ProductImageService(db, Current(db, 2),
+            new CloudinaryDotNet.Cloudinary(new CloudinaryDotNet.Account("test", "test", "test")),
+            Mock.Of<IHttpClientFactory>(), NullLogger<ProductImageService>.Instance);
+        var form = new MediaForm { Order=[3,1], KeepVideo=true, Version=Convert.ToBase64String(p.RowVersion) };
+        await Assert.ThrowsAsync<ApiException>(()=>service.SaveMediaAsync(1,form,default));
+        form.Order=[2,1];
+        await service.SaveMediaAsync(1,form,default);
+        db.ChangeTracker.Clear();
+        Assert.Equal("url2",(await db.Products.SingleAsync()).ImageUrl);
+        Assert.Equal(new[]{2,1,3},(await service.GetByProductAsync(1,default)).Select(x=>x.Id));
+    }
+
     private static CurrentUser Current(AppDbContext db, int id) => new(new HttpContextAccessor
     {
         HttpContext = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity(
@@ -104,7 +127,7 @@ public class WorkflowAuditTests
         db.Categories.Add(new Category { Id = 1, Name = "Cameras" });
         db.Products.Add(new Product
         {
-            Id = 1, Name = "Camera", SellerId = 2, CategoryId = 1, Category = "Cameras",
+            Id = 1, Name = "Camera", SellerId = 2, CategoryId = 1,
             StartingPrice = 10000, CurrentPrice = 10000, Status = ProductStatus.Active,
             StartTime = DateTime.UtcNow.AddHours(-1), EndTime = DateTime.UtcNow.AddHours(1)
         });
@@ -266,7 +289,7 @@ public class WorkflowAuditTests
         await using var db = await Database();
         var controller = new CategoriesController(db, Current(db, 1));
         await controller.Update(1, new CategoryUpdateDto { Name = "Photography" }, default);
-        Assert.Equal("Photography", (await db.Products.SingleAsync()).Category);
+        Assert.Equal("Photography", ProductMapper.ToResponse(await db.Products.AsNoTracking().Include(p => p.CategoryRef).Include(p => p.Seller).SingleAsync()).Category);
         Assert.Equal(409, (await Assert.ThrowsAsync<ApiException>(() => controller.Delete(1, default))).StatusCode);
         Assert.Single(db.Categories);
     }

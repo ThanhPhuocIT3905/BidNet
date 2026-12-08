@@ -47,8 +47,6 @@ namespace BidNet.Models
 
         public string? ImageUrl { get; set; }
 
-        [MaxLength(100)]
-        public string? Category { get; set; }
 
         // Khóa ngoại liên kết tới bảng Categories (chuẩn hóa danh mục)
         public int? CategoryId { get; set; }

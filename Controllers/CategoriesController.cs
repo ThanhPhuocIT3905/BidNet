@@ -111,8 +111,6 @@ public class CategoriesController(AppDbContext db, CurrentUser currentUser) : Co
         category.Name = dto.Name.Trim();
         category.Description = dto.Description?.Trim();
 
-        var products = await db.Products.Where(p => p.CategoryId == id).ToListAsync(ct);
-        foreach (var product in products) product.Category = category.Name;
         db.AdminAuditLogs.Add(new AdminAuditLog { ActorId = admin.Id, Action = "CategoryUpdated", EntityType = "Category", EntityId = id, Note = $"{oldName} → {category.Name}" });
 
         await db.SaveChangesAsync(ct);

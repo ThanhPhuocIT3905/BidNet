@@ -232,7 +232,7 @@ public class BidService(
             var term = q.Trim();
             var hasProductId = int.TryParse(term, out var productId);
             query = query.Where(p => p.Name.Contains(term) ||
-                (p.Category != null && p.Category.Contains(term)) ||
+                (p.CategoryRef != null && p.CategoryRef.Name.Contains(term)) ||
                 (hasProductId && p.Id == productId));
         }
 

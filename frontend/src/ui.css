@@ -155,6 +155,11 @@ input[type=radio],input[type=checkbox] {accent-color:var(--green)}
 .gallery-thumb {display:grid;place-items:center;flex-shrink:0;width:76px;height:76px;padding:6px;border:1px solid var(--line);border-radius:6px;background:#fff}
 .gallery-thumb:hover,.gallery-thumb:focus-visible {border-color:var(--green)}
 .gallery-thumb img {width:100%;height:100%;object-fit:contain}
+.gallery-thumb[aria-pressed=true] {border:2px solid var(--green)}
+.gallery-player {display:block;width:100%;height:100%;object-fit:contain;background:#111}
+.gallery-clip {position:relative;overflow:hidden;padding:0;background:#152a26}
+.gallery-clip video {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.gallery-clip span {position:relative;color:white;background:#10211dde;border-radius:16px;padding:5px 7px;font-size:12px;font-weight:600}
 
 /* Image magnifier + lightbox */
 .magnifier {position:relative;display:grid;place-items:center;width:100%;height:100%;overflow:hidden;cursor:zoom-in;touch-action:manipulation}

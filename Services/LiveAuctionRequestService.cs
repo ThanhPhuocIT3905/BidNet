@@ -47,9 +47,8 @@ public class LiveAuctionRequestService(AppDbContext db, CurrentUser currentUser,
             {
                 Id = p.Id,
                 Name = p.Name,
-                ImageUrl = db.ProductImages.Where(i => i.ProductId == p.Id)
-                    .OrderBy(i => i.Id).Select(i => i.CloudinaryUrl).FirstOrDefault() ?? p.ImageUrl,
-                Category = p.Category,
+                ImageUrl = p.ImageUrl,
+                Category = p.CategoryRef == null ? null : p.CategoryRef.Name,
                 StartingPrice = p.StartingPrice,
                 CurrentPrice = p.CurrentPrice,
                 SuggestedBidIncrement = suggestedIncrement,
@@ -382,14 +381,14 @@ public class LiveAuctionRequestService(AppDbContext db, CurrentUser currentUser,
                 BidIncrement = r.ProposedBidIncrement,
                 ImageUrl = db.ProductImages.Where(i => i.ProductId == r.ProductId)
                     .OrderBy(i => i.Id).Select(i => i.CloudinaryUrl).FirstOrDefault() ?? r.Product.ImageUrl,
-                Category = r.Product.Category,
+                Category = r.Product.CategoryRef == null ? null : r.Product.CategoryRef.Name,
                 SellerId = r.SellerId,
                 SellerName = r.Seller.Username
             }).ToListAsync(ct);
     }
 
     private IQueryable<LiveAuctionRequest> Query() => db.LiveAuctionRequests.AsNoTracking()
-        .Include(r => r.Product)
+        .Include(r => r.Product).ThenInclude(p => p.CategoryRef)
         .Include(r => r.Seller)
         .Include(r => r.ReviewedBy)
         .Include(r => r.PreferredEvent)
@@ -402,7 +401,7 @@ public class LiveAuctionRequestService(AppDbContext db, CurrentUser currentUser,
         ProductId = request.ProductId,
         ProductName = request.Product.Name,
         ProductImageUrl = request.Product.ImageUrl,
-        Category = request.Product.Category,
+        Category = request.Product.CategoryRef?.Name,
         SellerId = request.SellerId,
         SellerName = request.Seller.Username,
         SellerAvatarUrl = request.Seller.AvatarUrl,

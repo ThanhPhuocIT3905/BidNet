@@ -63,7 +63,7 @@ public class AdminController(
         var admin = await currentUser.RequireAdminAsync(ct);
         if (string.IsNullOrWhiteSpace(request.Reason))
             throw new ApiException(400, "invalid_reason", "Cần ghi lý do hủy phiên.");
-        var product = await db.Products.Include(p => p.Seller).Include(p => p.Winner)
+        var product = await db.Products.Include(p => p.CategoryRef).Include(p => p.Seller).Include(p => p.Winner)
             .FirstOrDefaultAsync(p => p.Id == id, ct)
             ?? throw new ApiException(404, "product_not_found", "Không tìm thấy sản phẩm.");
         if (product.Status is ProductStatus.Completed or ProductStatus.Cancelled || product.EndTime <= DateTime.UtcNow)
