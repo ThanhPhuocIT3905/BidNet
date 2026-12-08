@@ -130,18 +130,24 @@ try
 
     // Cấu hình CORS: Cho phép Frontend (React/Vue/Angular) truy cập theo chuẩn Buổi 13
     var frontendUrl = builder.Configuration["FrontendUrl"] ?? "http://localhost:3000";
+    var allowedOrigins = builder.Environment.IsDevelopment()
+        ? new[] { frontendUrl, "http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:5173", "http://127.0.0.1:5173" }
+            .Where(o => !string.IsNullOrWhiteSpace(o))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray()
+        : new[] { frontendUrl };
     builder.Services.AddCors(options =>
     {
         options.AddPolicy("AllowFrontend", policy =>
         {
-            policy.WithOrigins(frontendUrl)
+            policy.WithOrigins(allowedOrigins)
                   .AllowAnyHeader()
                   .AllowAnyMethod()
                   .AllowCredentials();
         });
         options.AddPolicy("FrontendOnly", policy =>
         {
-            policy.WithOrigins(frontendUrl)
+            policy.WithOrigins(allowedOrigins)
                   .AllowAnyHeader()
                   .AllowAnyMethod()
                   .AllowCredentials();
@@ -186,14 +192,30 @@ try
     builder.Services.AddScoped<IUserService, UserService>();
     builder.Services.AddScoped<IBidRepository, BidRepository>();
     // Cloudinary singleton: đọc credentials từ User Secrets / biến môi trường.
-    var cloudinaryAccount = new Account(
-        builder.Configuration["Cloudinary:CloudName"]
-            ?? throw new InvalidOperationException("Thiếu Cloudinary:CloudName"),
-        builder.Configuration["Cloudinary:ApiKey"]
-            ?? throw new InvalidOperationException("Thiếu Cloudinary:ApiKey"),
-        builder.Configuration["Cloudinary:ApiSecret"]
-            ?? throw new InvalidOperationException("Thiếu Cloudinary:ApiSecret")
-    );
+    var cloudName = builder.Configuration["Cloudinary:CloudName"];
+    var cloudApiKey = builder.Configuration["Cloudinary:ApiKey"];
+    var cloudApiSecret = builder.Configuration["Cloudinary:ApiSecret"];
+    var hasCloudinary =
+        !string.IsNullOrWhiteSpace(cloudName) &&
+        !string.IsNullOrWhiteSpace(cloudApiKey) &&
+        !string.IsNullOrWhiteSpace(cloudApiSecret);
+
+    if (!hasCloudinary && !builder.Environment.IsDevelopment())
+    {
+        throw new InvalidOperationException(
+            "Thiếu cấu hình Cloudinary (Cloudinary:CloudName, Cloudinary:ApiKey, Cloudinary:ApiSecret).");
+    }
+
+    if (!hasCloudinary)
+    {
+        Log.Warning(
+            "Chưa cấu hình Cloudinary (CloudName/ApiKey/ApiSecret) trong User Secrets hoặc biến môi trường. " +
+            "Ứng dụng vẫn chạy ở môi trường Development, nhưng chức năng upload ảnh lên Cloudinary sẽ không hoạt động cho tới khi bạn cấu hình.");
+    }
+
+    var cloudinaryAccount = hasCloudinary
+        ? new Account(cloudName!, cloudApiKey!, cloudApiSecret!)
+        : new Account("unconfigured", "unconfigured", "unconfigured");
     builder.Services.AddSingleton(new Cloudinary(cloudinaryAccount) { Api = { Secure = true } });
     builder.Services.AddScoped<IProductImageService, ProductImageService>();
     builder.Services.AddHostedService<AuctionClosingService>();
@@ -223,9 +245,13 @@ try
             }
         });
     });
-    // Đặt HTTPS trước Swagger: nếu vào trang bằng HTTP, cả trang được chuyển sang
-    // HTTPS; tránh trình duyệt chặn fetch JSON vì redirect khác origin.
-    app.UseHttpsRedirection();
+    // Chỉ tự động chuyển hướng HTTPS ngoài môi trường Development.
+    // Ở Development, frontend gọi http://localhost:5014; nếu 307 redirect trước UseCors
+    // thì trình duyệt sẽ chặn mọi yêu cầu CORS preflight (OPTIONS) và SignalR negotiate.
+    if (!app.Environment.IsDevelopment())
+    {
+        app.UseHttpsRedirection();
+    }
     if (app.Environment.IsDevelopment())
     {
         app.MapOpenApi();

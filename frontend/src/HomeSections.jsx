@@ -116,10 +116,11 @@ export function NewListings({ result, ids, toggle }) {
         {(data) =>
           data?.newlyListed?.length ? (
             <div className="auction-grid">
-              {data.newlyListed.map((item) => (
+              {data.newlyListed.map((item, idx) => (
                 <AuctionCard
                   key={item.id}
                   item={item}
+                  index={idx}
                   favorite={ids.includes(item.id)}
                   onFavorite={toggle}
                 />
@@ -332,10 +333,11 @@ export function PersonalPicks({ favorites, toggle }) {
           {() =>
             suggested.length ? (
               <div className="auction-grid">
-                {suggested.map((item) => (
+                {suggested.map((item, idx) => (
                   <AuctionCard
                     key={item.id}
                     item={item}
+                    index={idx}
                     favorite={favorites.includes(item.id)}
                     onFavorite={toggle}
                   />
@@ -370,10 +372,11 @@ export function PersonalPicks({ favorites, toggle }) {
           <p className="notice error">{state.error}</p>
         ) : recent.length ? (
           <div className="auction-grid">
-            {recent.map((item) => (
+            {recent.map((item, idx) => (
               <AuctionCard
                 key={item.id}
                 item={item}
+                index={idx}
                 favorite={favorites.includes(item.id)}
                 onFavorite={toggle}
               />

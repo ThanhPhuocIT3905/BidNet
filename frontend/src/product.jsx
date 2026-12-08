@@ -126,7 +126,20 @@ export function Product({ id, user, admin, go, notify, openAuth }) {
     [wonAuction, setWonAuction] = useState(false),
     [bidFailure, setBidFailure] = useState(""),
     [rawAmount, setRawAmount] = useState(""),
-    [connected, setConnected] = useState(false);
+    [connected, setConnected] = useState(false),
+    [priceFlash, setPriceFlash] = useState(false);
+  const prevPriceRef = useRef(null);
+  useEffect(() => {
+    const price = product.data?.currentPrice;
+    if (price == null) return;
+    if (prevPriceRef.current !== null && prevPriceRef.current !== price) {
+      setPriceFlash(true);
+      const t = setTimeout(() => setPriceFlash(false), 900);
+      prevPriceRef.current = price;
+      return () => clearTimeout(t);
+    }
+    prevPriceRef.current = price;
+  }, [product.data?.currentPrice]);
   const { ids: favoriteIds, toggle: toggleFavorite } = useFavorites();
   const share = async () => {
     const url = location.href;
@@ -461,22 +474,24 @@ export function Product({ id, user, admin, go, notify, openAuth }) {
           <div className="split product-layout">
             <div>
               <div className="detail-image">
-                {photo ? (
-                  <Magnifier
-                    item={item}
-                    src={photo}
-                    onOpen={() => setLightbox(true)}
-                  />
-                ) : (
-                  <LotPhoto item={{ ...item, imageUrl: photo }} priority />
-                )}
+                <div key={photo || "empty"} className="detail-image-fade">
+                  {photo ? (
+                    <Magnifier
+                      item={item}
+                      src={photo}
+                      onOpen={() => setLightbox(true)}
+                    />
+                  ) : (
+                    <LotPhoto item={{ ...item, imageUrl: photo }} priority />
+                  )}
+                </div>
               </div>
               {item.imageUrl?.startsWith("/images/products/") && <p className="small muted" style={{ marginTop: 8 }}>Ảnh tham khảo model từ nhà sản xuất hoặc nhà bán lẻ.</p>}
               <div className="thumbnails">
-                {item.imageUrl && !isPlaceholderImage(item.imageUrl) && <button type="button" className="gallery-thumb" aria-label="Xem ảnh chính" onClick={() => selectImage(item.imageUrl)}><img src={item.imageUrl} alt="Ảnh chính" /></button>}
+                {item.imageUrl && !isPlaceholderImage(item.imageUrl) && <button type="button" className={`gallery-thumb ${photo === item.imageUrl ? "active" : ""}`} aria-label="Xem ảnh chính" onClick={() => selectImage(item.imageUrl)}><img src={item.imageUrl} alt="Ảnh chính" /></button>}
                 {images.data?.map((image) => (
                   <div key={image.id}>
-                    <button type="button" className="gallery-thumb" onClick={() => selectImage(image.url)} aria-label={`Xem ${image.fileName}`}>
+                    <button type="button" className={`gallery-thumb ${photo === image.url ? "active" : ""}`} onClick={() => selectImage(image.url)} aria-label={`Xem ${image.fileName}`}>
                       <img src={image.url} alt={image.fileName} />
                     </button>
                     {!admin && user?.id === item.sellerId && item.status === "Scheduled" && Date.now() < parseApiDate(item.startTime).getTime() && (
@@ -596,7 +611,9 @@ export function Product({ id, user, admin, go, notify, openAuth }) {
             <aside>
               <div className="panel bid-panel">
                 <div className="eyebrow">{priceLabel(item)}</div>
-                <div className="price">{money(item.currentPrice)}</div>
+                <div className={`price bid-price-live ${priceFlash ? "price-flash" : ""}`}>
+                  {money(item.currentPrice)}
+                </div>
                 <div className="bid-meta">
                   <span>
                     <small>Giá khởi điểm</small>

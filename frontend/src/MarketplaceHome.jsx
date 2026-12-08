@@ -9,7 +9,7 @@ import {
   HomeEditorial,
 } from "./HomeSections";
 import React, { useEffect, useState } from "react";
-import { AuctionCard, Countdown, useApi, useFavorites } from "./widgets.jsx";
+import { AuctionCard, Countdown, SkeletonCards, useApi, useFavorites } from "./widgets.jsx";
 import { LotPhoto } from "./Lot.jsx";
 import { date, money, parseApiDate } from "./api";
 import { openLiveRoom } from "./Live.jsx";
@@ -23,19 +23,18 @@ function Lots({ title, path, href, ids, toggle }) {
         <a href={href}>Xem tất cả →</a>
       </header>
       {result.loading ? (
-        <div className="market-skeleton" role="status">
-          Đang tải phiên đấu giá…
-        </div>
+        <SkeletonCards count={4} />
       ) : result.error ? (
         <p className="notice error" role="alert">
           {result.error}
         </p>
       ) : result.data?.items?.length ? (
         <div className="auction-grid">
-          {result.data.items.map((item) => (
+          {result.data.items.map((item, idx) => (
             <AuctionCard
               key={item.id}
               item={item}
+              index={idx}
               favorite={ids.includes(item.id)}
               onFavorite={toggle}
             />
@@ -196,7 +195,20 @@ function HomeLiveSections({
           </header>
           <div className="home-live-grid">
             {liveEvents.length === 0 && (
-              <p className="empty">Hiện chưa có sự kiện đang LIVE.</p>
+              <div className="empty home-live-empty">
+                <p>
+                  Hiện chưa có sự kiện Live Auction (có điều hành viên) nào đang mở.
+                  Các sản phẩm thành viên đăng bán đang chạy ở mục <strong>Đang diễn ra</strong> bên dưới.
+                </p>
+                <div className="actions" style={{ justifyContent: "center" }}>
+                  <a className="btn dark" href="#/auctions?status=Active">
+                    Xem phiên đang diễn ra →
+                  </a>
+                  <a className="btn secondary" href="#/my-live-requests">
+                    Gửi sản phẩm vào Live
+                  </a>
+                </div>
+              </div>
             )}
             {liveEvents.slice(0, 3).map((event) => (
               <HomeLiveCard
@@ -224,7 +236,16 @@ function HomeLiveSections({
           </header>
           <div className="home-live-grid">
             {upcomingEvents.length === 0 && (
-              <p className="empty">Chưa có sự kiện sắp diễn ra được công bố.</p>
+              <div className="empty home-live-empty">
+                <p>
+                  Chưa có sự kiện Live Auction sắp diễn ra được quản trị viên công bố.
+                </p>
+                <div className="actions" style={{ justifyContent: "center" }}>
+                  <a className="btn secondary" href="#/auctions?status=Scheduled">
+                    Xem phiên thường sắp diễn ra →
+                  </a>
+                </div>
+              </div>
             )}
             {upcomingEvents.slice(0, 3).map((event) => (
               <HomeLiveCard
@@ -280,6 +301,7 @@ export default function MarketplaceHome({ admin, liveCatalog, go, notify }) {
   }, [slides.length]);
 
   const slide = slides[slideIndex] || slides[0] || { type: "empty" };
+  const slideKey = `${slide.type}-${slide.event?.id || slide.item?.id || "empty"}`;
   const slideTitle =
     slide.type === "live"
       ? slide.event.title
@@ -322,7 +344,7 @@ export default function MarketplaceHome({ admin, liveCatalog, go, notify }) {
         <section
           className={`market-banner${slide.type === "live" ? " is-live-slide" : ""}`}
         >
-          <div className="market-banner-copy">
+          <div className="market-banner-copy" key={`copy-${slideKey}`}>
             <span
               className={`eyebrow${slide.type === "live" ? " live-slide-label" : ""}`}
             >
@@ -443,12 +465,13 @@ export default function MarketplaceHome({ admin, liveCatalog, go, notify }) {
             )}
           </div>
           {slide.type === "featured" ? (
-            <a className="market-feature" href={`#/product/${slide.item.id}`}>
+            <a className="market-feature" key={`media-${slideKey}`} href={`#/product/${slide.item.id}`}>
               <LotPhoto item={slide.item} priority />
             </a>
           ) : slideImage ? (
             <a
               className="market-feature home-live-hero-image"
+              key={`media-${slideKey}`}
               href={`#/live-auctions/${slide.event.id}`}
             >
               <img
@@ -465,6 +488,7 @@ export default function MarketplaceHome({ admin, liveCatalog, go, notify }) {
           ) : (
             <div
               className="market-feature home-live-hero-placeholder"
+              key={`media-${slideKey}`}
               aria-hidden="true"
             >
               <span>

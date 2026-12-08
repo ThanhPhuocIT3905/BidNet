@@ -33,6 +33,7 @@ import Avatar from "./Avatar.jsx";
 import { AuthModal } from "./AuthModal.jsx";
 import { LiveEventsPage, LiveEventPage, LiveRoomPage, SellerLiveRequests } from "./Live.jsx";
 import "./live.css";
+import "./polish.css";
 import SupportWidget from "./SupportWidget.jsx";
 
 createRoot(document.getElementById("app")).render(<ConfirmProvider><App /></ConfirmProvider>);
@@ -529,7 +530,9 @@ function App() {
       </div>}
 
       <main id="main-content" tabIndex={-1} className={`wrap ${adminArea ? "workspace-wrap" : ""}`}>
-        {page}
+        <div key={path} className="page-stage">
+          {page}
+        </div>
       </main>
 
       {!adminArea && <footer className="site-footer">

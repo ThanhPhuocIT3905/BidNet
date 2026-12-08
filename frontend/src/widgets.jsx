@@ -85,9 +85,9 @@ export function Countdown({ item, compact = false }) {
   );
 }
 
-export function AuctionCard({ item, favorite = false, onFavorite }) {
+export function AuctionCard({ item, favorite = false, onFavorite, index = 0 }) {
   return (
-    <article className="auction-card">
+    <article className="auction-card" style={{ "--i": index }}>
       <a className="auction-card-media" href={`#/product/${item.id}`} tabIndex={-1} aria-hidden="true">
         <LotPhoto item={item} />
         <StatusBadge value={item.status} />
@@ -121,6 +121,27 @@ export function AuctionCard({ item, favorite = false, onFavorite }) {
         </button>
       )}
     </article>
+  );
+}
+
+export function SkeletonCards({ count = 4 }) {
+  return (
+    <div className="skeleton-card-grid" role="status" aria-label="Đang tải phiên đấu giá">
+      {Array.from({ length: count }).map((_, idx) => (
+        <div className="skeleton-card" key={idx}>
+          <div className="skeleton-shimmer skeleton-media" />
+          <div className="skeleton-lines">
+            <div className="skeleton-shimmer" style={{ height: 11, width: "48%" }} />
+            <div className="skeleton-shimmer" style={{ height: 16, width: "92%" }} />
+            <div className="skeleton-shimmer" style={{ height: 16, width: "66%" }} />
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: 6 }}>
+              <div className="skeleton-shimmer" style={{ height: 22, width: "54%" }} />
+              <div className="skeleton-shimmer" style={{ height: 28, width: 28 }} />
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }
 

@@ -133,7 +133,15 @@ export function LiveEventsPage({ user, go, notify, openAuth }) {
       {events.error && <ErrorState message={events.error} onRetry={events.reload} />}
       {events.loading && <LoadingState />}
       {events.data && !events.data.length && (
-        <EmptyState title="Chưa có sự kiện đấu giá trực tiếp" description="Các sự kiện do Auctora tổ chức sẽ xuất hiện tại đây." />
+        <EmptyState
+          title="Chưa có sự kiện đấu giá trực tiếp"
+          description="Mục này hiển thị các sự kiện Live Auction có điều hành viên do quản trị viên tổ chức. Các sản phẩm thành viên tự đăng bán đang chạy tại trang Đấu giá."
+        >
+          <div className="actions" style={{ justifyContent: "center" }}>
+            <a className="btn dark" href="#/auctions?status=Active">Xem phiên đấu giá đang mở →</a>
+            <a className="btn secondary" href="#/my-live-requests">Gửi sản phẩm vào Live</a>
+          </div>
+        </EmptyState>
       )}
       <div className="live-event-grid">
         {events.data?.map((event) => (
